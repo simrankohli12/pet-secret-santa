@@ -67,7 +67,7 @@ export const GIFT_GROUPS = [
     title: "Walks & travel",
     items: [
       { name: "Portable water bottle with strap", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6",
-        why: "A lightweight, leak-proof water bottle and bowl in one, with a strap for carrying on walks.", good: ["Small dogs", "Walks", "Check price on Amazon"] }
+        why: "A lightweight, leak-proof portable water dispenser with a strap, for keeping them hydrated on walks.", good: ["Small dogs", "Walks", "Check price on Amazon"] }
     ]
   },
   {
