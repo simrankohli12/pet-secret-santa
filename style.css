@@ -52,3 +52,6 @@ dl{margin:12px 0 0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6p
 dt{font-weight:700;color:var(--mut)}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .al{background:light-dark(#fff1c9,#3e3011);border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:700}
 .center{text-align:center;padding:40px 16px}
+
+.fmt{display:flex;gap:6px;align-items:center;margin:0 0 6px}
+.fb{min-width:44px;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}

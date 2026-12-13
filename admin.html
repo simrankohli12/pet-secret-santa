@@ -37,8 +37,8 @@
 <div><label for="ed">Sign up by <small>(optional)</small></label><input id="ed" maxlength="100" placeholder="e.g. 20 December"></div>
 </div>
 <label for="ex">Gift exchange date <small>(optional)</small></label><input id="ex" maxlength="100" placeholder="e.g. 25 December">
-<label for="er2">Rules <small>(one per line)</small></label><textarea id="er2" maxlength="3000" style="min-height:140px">One gift per pet, compulsory</textarea>
-<label for="eo">Message to participants <small>(optional)</small></label><textarea id="eo" maxlength="5000" placeholder="e.g. Gifts will be exchanged at the park meetup."></textarea>
+<label for="er2">Rules <small>(one per line)</small></label><div class="fmt" data-for="er2"><button type="button" class="fb" data-w="**"><b>B</b></button><button type="button" class="fb" data-w="*"><i>I</i></button><span class="mut" style="font-size:13px">Select text, then tap B or I</span></div><textarea id="er2" maxlength="3000" style="min-height:140px">One gift per pet, compulsory</textarea>
+<label for="eo">Message to participants <small>(optional)</small></label><div class="fmt" data-for="eo"><button type="button" class="fb" data-w="**"><b>B</b></button><button type="button" class="fb" data-w="*"><i>I</i></button><span class="mut" style="font-size:13px">Select text, then tap B or I</span></div><textarea id="eo" maxlength="5000" placeholder="e.g. Gifts will be exchanged at the park meetup."></textarea>
 <div class="bar"><button class="btn" id="es">Create event</button><button type="button" class="btn ghost" id="ec" hidden>Cancel</button></div>
 <p class="err" id="ee"></p>
 </form>
@@ -146,6 +146,14 @@ function fillForm(e) {
   $("er2").value = e ? (e.rules || []).join("\n") : "One gift per pet, compulsory"; $("eo").value = e?.note || "";
   $("fh").textContent = e ? "Edit event details" : "Create a new Secret Santa"; $("es").textContent = e ? "Save changes" : "Create event"; $("ec").hidden = !e;
 }
+$("ef").addEventListener("click", e => {
+  const b = e.target.closest(".fb"); if (!b) return;
+  const ta = $(b.parentElement.dataset.for), w = b.dataset.w;
+  const a = ta.selectionStart, z = ta.selectionEnd, v = ta.value;
+  const sel = v.slice(a, z) || "text";
+  ta.value = v.slice(0, a) + w + sel + w + v.slice(z);
+  ta.focus(); ta.setSelectionRange(a + w.length, a + w.length + sel.length);
+});
 $("ef").onsubmit = async x => {
   x.preventDefault(); $("ee").textContent = "";
   const d = { name: $("en").value.trim(), budget: $("eb").value.trim(), deadline: $("ed").value.trim(), exchange: $("ex").value.trim(),
