@@ -14,9 +14,14 @@ export const GIFT_GROUPS = [
     title: "Treats & meals",
     note: "Always check allergies before buying food.",
     items: [
-      { name: "Fresh treats & meals", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", url: "https://www.instagram.com/thebarkingspoon/", img: "",
-        why: "Freshly made dog treats and meals. Message on Instagram to order, and mention your match's allergies.",
-        good: ["Dogs", "Food lovers"] }
+      { name: "Homemade Chicken Steak", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-steak.webp",
+        why: "High-quality protein from simple, whole ingredients. Baked, not fried.", good: ["Dogs", "Contains chicken"] },
+      { name: "Chicken Salami", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-salami.webp",
+        why: "A protein-rich, flavourful meal, infused with herbs and bell peppers.", good: ["Dogs", "Contains chicken"] },
+      { name: "Chicken Rice Wraps", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-wraps.webp",
+        why: "Chicken rice wraps served with veggies and a single mulberry.", good: ["Dogs", "Contains chicken"] },
+      { name: "Classic Chicken Bone", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-bone.webp",
+        why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs", "Contains chicken"] }
     ]
   },
   {

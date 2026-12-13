@@ -12,7 +12,7 @@
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
 .gift{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink)}
 .gift:hover{border-color:var(--red)}
-.pic{width:calc(100% + 32px);margin:-16px -16px 6px;aspect-ratio:4/3;object-fit:cover;border-radius:14px 14px 0 0;background:#fff;display:block}
+.pic{width:calc(100% + 32px);margin:-16px -16px 6px;aspect-ratio:1/1;object-fit:cover;border-radius:14px 14px 0 0;background:#fff;display:block}
 .gift h3{font-size:19px}
 .gift .by{font-size:14px;font-weight:700;color:var(--red)}
 .gift p{margin:0;color:var(--mut);font-size:15px}
@@ -43,7 +43,7 @@
 </div><a class="powered" href="https://www.instagram.com/thebarkingspoon/" target="_blank" rel="noopener"><span>powered by @thebarkingspoon</span><img src="logo.png?v=gifts1" alt="The Barking Spoon"></a></div></header>
 <main id="m"></main>
 <script type="module">
-import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts6";
+import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts8";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const m = document.getElementById("m");
 const back = new URLSearchParams(location.search).get("from");
@@ -70,8 +70,8 @@ for (const g of GIFT_GROUPS) {
       c.append(cb); a.append(c);
     }
     const tg = el("div", "tags");
-    (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size/i.test(x) ? "warn" : null, x)));
-    a.append(tg, el("span", "go", "Shop →"));
+    (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size|contains/i.test(x) ? "warn" : null, x)));
+    a.append(tg, el("span", "go", it.cta || "Shop →"));
     grid.append(a);
   }
   s.append(grid); m.append(s);
