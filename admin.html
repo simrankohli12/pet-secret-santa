@@ -95,7 +95,7 @@
 
 <script type="module">
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
-import { drawMatches, addLate, makeToken, phoneForWa } from "./logic.js";
+import { drawMatches, makeToken, phoneForWa } from "./logic.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, query, orderBy, deleteDoc, setDoc, updateDoc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -283,11 +283,13 @@ async function doDraw() {
 
 async function doLate() {
   const b = $("late"); $("de").textContent = "";
-  const late = lateJoiners().map(e => ({ id: e.id, pets: e.pets || [] }));
-  const r = addLate(currentAssign().filter(x => entries.some(e => e.id === x.owner) && entries.some(e => e.id === x.giver)), late);
-  if (r.error) { $("de").textContent = r.error; return; }
-  b.disabled = true; b.textContent = "Adding…";
-  try { await saveAssign(r.assign, { changed: r.changed }); setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100); }
+  const L = lateJoiners().map(e => ({ ...e, pets: e.pets || [] }));
+  const r = drawMatches(L);
+  if (r.error) { $("de").textContent = L.length < 2 ? "Only 1 person joined late. Wait for at least one more late joiner, then match them with each other." : "These late joiners can't be matched with each other (one household has more than half of their pets). Wait for more late joiners."; return; }
+  const assign = currentAssign();
+  r.gives.forEach((g, i) => g.forEach(({ hi, pi }) => assign.push({ giver: L[i].id, owner: L[hi].id, pi })));
+  b.disabled = true; b.textContent = "Matching…";
+  try { await saveAssign(assign); setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100); }
   catch (e) { console.error(e); $("de").textContent = "Couldn't save: " + (e.code || e.message); }
   finally { b.disabled = false; renderDraw(); }
 }
@@ -298,9 +300,9 @@ function renderDraw() {
   $("dr").textContent = draw ? "Reshuffle everyone" : "Draw the matches";
   $("dr").className = draw ? "btn ghost" : "btn";
   $("late").hidden = !(draw && late.length);
-  $("late").textContent = `Add ${late.length} late joiner${late.length > 1 ? "s" : ""} (keeps other matches)`;
+  $("late").textContent = late.length > 1 ? `Match the ${late.length} late joiners with each other` : "Match late joiners (needs at least 2)";
   $("lt").hidden = !(draw && (late.length || gone.length));
-  $("lt").textContent = (late.length ? `${late.map(e => e.name).join(", ")} joined after the draw. ` : "") +
+  $("lt").textContent = (late.length ? `${late.map(e => e.name).join(", ")} joined after the draw. They'll be matched only with each other, and nobody else's match changes. ` : "") +
     (gone.length ? `${gone.map(r => r.name).join(", ")} was removed after the draw, so their pets have no Santa and the gifts they were buying are unassigned. Use Reshuffle everyone to fix that.` : "");
   if (!draw) return;
   $("dt").textContent = draw.at ? "Drawn on " + draw.at.toDate().toLocaleString() : "";
@@ -311,7 +313,7 @@ function renderDraw() {
     const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
     const c = el("article", "card mp");
     c.append(el("h3", null, x.name));
-    if (x.status) { const t = el("span", "tag", x.status === "new" ? "New - send link" : "Match changed - send again"); t.style.background = "var(--gold)"; t.style.color = "#2a1418"; c.append(t); }
+    if (x.status) { const t = el("span", "tag", "New - send link"); t.style.background = "var(--gold)"; t.style.color = "#2a1418"; c.append(t); }
     c.append(el("p", "mut", `Buys for ${x.gives.length} pet${x.gives.length > 1 ? "s" : ""}`));
     const bar = el("div", "bar");
     if (x.phone) { const a = el("a", "btn wa", "Send on WhatsApp"); a.href = "https://api.whatsapp.com/send?phone=" + phoneForWa(x.phone) + "&text=" + encodeURIComponent(msg); a.target = "_blank"; a.rel = "noopener"; bar.append(a); }

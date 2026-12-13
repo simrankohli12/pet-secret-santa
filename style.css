@@ -55,3 +55,4 @@ dt{font-weight:700;color:var(--mut)}dd{margin:0;white-space:pre-line;overflow-wr
 
 .fmt{display:flex;gap:6px;align-items:center;margin:0 0 6px}
 .fb{min-width:44px;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}
+.req{color:var(--mut);font-weight:400;margin-left:3px;opacity:.75}

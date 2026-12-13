@@ -22,9 +22,10 @@
 <section class="card" id="note" hidden><p id="nt" style="margin:0;white-space:pre-line"></p></section>
 <section class="card">
 <h2>About you</h2>
-<label for="pn">Your name</label><input id="pn" autocomplete="name" maxlength="80">
+<p class="mut" style="margin:-4px 0 0;font-size:14px">Fields marked * are required.</p>
+<label for="pn">Your name<span class="req" aria-hidden="true">*</span></label><input id="pn" autocomplete="name" maxlength="80">
 <div class="row">
-<div><label for="ph">WhatsApp number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></div>
+<div><label for="ph">WhatsApp number<span class="req" aria-hidden="true">*</span></label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></div>
 <div><label for="em">Email <small>(optional)</small></label><input id="em" type="email" autocomplete="email" maxlength="120"></div>
 </div>
 <label for="ad">Address for gift delivery <small>(optional)</small></label><textarea id="ad" autocomplete="street-address" maxlength="400"></textarea>
@@ -68,7 +69,7 @@ const FIELDS = [
 function addPet() {
   const s = document.createElement("section"); s.className = "card pet";
   s.innerHTML = `<div class="ph"><h2></h2><button type="button" class="link rm">Remove</button></div>` +
-    FIELDS.map(([k, l, t, , ph]) => `<label>${l}</label>` + (Array.isArray(t)
+    FIELDS.map(([k, l, t, req, ph]) => `<label>${l}${req ? '<span class="req" aria-hidden="true">*</span>' : ""}</label>` + (Array.isArray(t)
       ? `<select data-k="${k}"><option value="">Choose</option>${t.map(o => `<option>${o}</option>`).join("")}</select>`
       : `<${t} data-k="${k}" maxlength="${k === "wish" || k === "loves" ? 1000 : 200}" ${ph ? `placeholder="${ph}"` : ""}>${t === "textarea" ? "</textarea>" : ""}`)).join("");
   $("pets").append(s); renum();

@@ -39,25 +39,3 @@ export function phoneForWa(p) {
   return d;
 }
 
-// Late joiners: keep every existing match, fit new households in.
-// assign: [{giver, owner, pi}] using entry ids. Each new pet takes over one existing
-// gift (giver G -> pet Q becomes G -> new pet), and the newcomer buys Q instead.
-// Only those G givers see a change; everyone else's match stays exactly the same.
-export function addLate(assign, newHouseholds) {
-  const a = assign.map(x => ({ ...x }));
-  const changed = new Set();
-  for (const h of shuffle(newHouseholds.slice())) {
-    for (let pi = 0; pi < h.pets.length; pi++) {
-      const ok = i => a[i].giver !== h.id && a[i].owner !== h.id && !newHouseholds.some(n => n.id === a[i].giver);
-      let cands = a.map((x, i) => i).filter(i => ok(i) && !changed.has(a[i].giver));
-      if (!cands.length) cands = a.map((x, i) => i).filter(ok);
-      if (!cands.length) return { error: "Couldn't fit the late joiners in. Use Redraw everyone instead." };
-      const i = cands[Math.floor(Math.random() * cands.length)];
-      const old = a[i];
-      changed.add(old.giver);
-      a[i] = { giver: old.giver, owner: h.id, pi };
-      a.push({ giver: h.id, owner: old.owner, pi: old.pi });
-    }
-  }
-  return { assign: a, changed: [...changed] };
-}
