@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Paws Santa</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="hero"><div class="hw"><div>
+<h1 id="ttl">Secret Paws Santa</h1>
+<p id="sub">A Secret Santa for pets. Every pet gets their own gift, picked just for them.</p>
+<div class="chips" id="chips"></div>
+</div></div></header>
+<main>
+<p class="center mut" id="ld">Loading…</p>
+
+<section class="card center" id="msg" hidden><h2 id="mh"></h2><p class="mut" id="mp"></p></section>
+
+<form id="f" novalidate hidden>
+<section class="card" id="note" hidden><p id="nt" style="margin:0;white-space:pre-line"></p></section>
+<section class="card">
+<h2>About you</h2>
+<label for="pn">Your name</label><input id="pn" autocomplete="name" maxlength="80">
+<div class="row">
+<div><label for="ph">WhatsApp number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></div>
+<div><label for="em">Email <small>(optional)</small></label><input id="em" type="email" autocomplete="email" maxlength="120"></div>
+</div>
+<label for="ad">Address for gift delivery <small>(optional)</small></label><textarea id="ad" autocomplete="street-address" maxlength="400"></textarea>
+</section>
+<div id="pets"></div>
+<button type="button" class="btn dash wide" id="addp" style="margin-bottom:16px">+ Add another pet</button>
+<button type="submit" class="btn wide" id="go">Join the Secret Santa</button>
+<p class="err" id="er" role="alert"></p>
+</form>
+
+<section class="card center" id="ok" hidden>
+<h2>You're in! 🎉</h2>
+<p>Your entry is saved. After the draw, the organizer will send you a personal link showing the pet(s) you're buying for.</p>
+<button class="btn ghost" id="again">Sign up another person</button>
+</section>
+</main>
+
+<script type="module">
+import { firebaseConfig } from "./config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const db = getFirestore(initializeApp(firebaseConfig));
+const eid = new URLSearchParams(location.search).get("e");
+const show = (h, p) => { $("mh").textContent = h; $("mp").textContent = p; $("msg").hidden = false; };
+
+const FIELDS = [
+  ["name", "Pet's name", "input", true],
+  ["type", "Dog or cat?", ["Dog", "Cat", "Other"], true],
+  ["breed", "Breed <small>(optional)</small>", "input"],
+  ["age", "Age", "input", false, "e.g. 3 years"],
+  ["size", "Size", ["Small", "Medium", "Large"], true],
+  ["allergy", 'Allergies or food restrictions <small>(write "None" if none)</small>', "input", true],
+  ["loves", "Loves <small>(treats, toys, activities)</small>", "textarea"],
+  ["avoid", "Please avoid <small>(optional)</small>", "input", false, "e.g. squeaky toys, chicken"],
+  ["wish", "Wishlist <small>(optional: gift ideas or product links, one per line)</small>", "textarea"]
+];
+function addPet() {
+  const s = document.createElement("section"); s.className = "card pet";
+  s.innerHTML = `<div class="ph"><h2></h2><button type="button" class="link rm">Remove</button></div>` +
+    FIELDS.map(([k, l, t, , ph]) => `<label>${l}</label>` + (Array.isArray(t)
+      ? `<select data-k="${k}"><option value="">Choose</option>${t.map(o => `<option>${o}</option>`).join("")}</select>`
+      : `<${t} data-k="${k}" maxlength="${k === "wish" || k === "loves" ? 1000 : 200}" ${ph ? `placeholder="${ph}"` : ""}>${t === "textarea" ? "</textarea>" : ""}`)).join("");
+  $("pets").append(s); renum();
+}
+function renum() {
+  const all = [...document.querySelectorAll(".pet")];
+  all.forEach((s, i) => { s.querySelector("h2").textContent = "Pet " + (i + 1); s.querySelector(".rm").hidden = all.length === 1; });
+  $("addp").hidden = all.length >= 6;
+}
+$("addp").onclick = addPet;
+$("pets").onclick = e => { if (e.target.classList.contains("rm")) { e.target.closest(".pet").remove(); renum(); } };
+
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const pets = [...document.querySelectorAll(".pet")].map(s => { const o = {}; s.querySelectorAll("[data-k]").forEach(x => o[x.dataset.k] = x.value.trim()); return o; });
+  const d = { name: $("pn").value.trim(), phone: $("ph").value.trim(), email: $("em").value.trim(), addr: $("ad").value.trim(), pets };
+  let m = "";
+  if (!d.name) m = "Please enter your name.";
+  else if (!d.phone) m = "Please enter your WhatsApp number.";
+  else for (const [i, p] of pets.entries()) if (FIELDS.some(([k, , , req]) => req && !p[k])) { m = `Please fill in name, dog or cat, size and allergies for Pet ${i + 1}.`; break; }
+  $("er").textContent = m; if (m) return;
+  $("go").disabled = true; $("go").textContent = "Saving…";
+  try {
+    await addDoc(collection(db, "events", eid, "entries"), { ...d, createdAt: serverTimestamp() });
+    $("f").hidden = true; $("ok").hidden = false; scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    $("er").textContent = "Sorry, that didn't save. Check your internet and try again. If it keeps failing, tell the organizer (signups may have just closed).";
+  } finally { $("go").disabled = false; $("go").textContent = "Join the Secret Santa"; }
+};
+$("again").onclick = () => { $("f").reset(); $("pets").innerHTML = ""; addPet(); $("ok").hidden = true; $("f").hidden = false; scrollTo(0, 0); };
+
+if (!eid || !/^[A-Za-z0-9]{6,40}$/.test(eid)) show("Ask the organizer for your invite link", "This page needs the full Secret Santa link the organizer shared with you.");
+else {
+  try {
+    const s = await getDoc(doc(db, "events", eid));
+    if (!s.exists()) show("We couldn't find this Secret Santa", "Please check the link with the organizer.");
+    else {
+      const ev = s.data();
+      document.title = ev.name; $("ttl").textContent = ev.name;
+      const chips = [ev.budget, ...(ev.rules || [])];
+      if (ev.deadline) chips.push("Sign up by " + ev.deadline);
+      if (ev.exchange) chips.push("Gift exchange: " + ev.exchange);
+      chips.filter(Boolean).forEach(c => { const x = document.createElement("span"); x.textContent = c; $("chips").append(x); });
+      if (ev.note) { $("nt").textContent = ev.note; $("note").hidden = false; }
+      if (ev.open === false) show("Signups are closed", "The draw has started. Please contact the organizer if you missed it.");
+      else { $("f").hidden = false; addPet(); }
+    }
+  } catch (e) { console.error(e); show("Couldn't load this page", "Check your internet and refresh."); }
+}
+$("ld").hidden = true;
+</script>
+</body>
+</html>

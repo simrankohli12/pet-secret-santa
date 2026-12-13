@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your Secret Santa match</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="hero"><div class="hw"><div>
+<h1 id="ttl">Your Secret Santa match</h1>
+<p id="sub">Opening your match…</p>
+</div></div></header>
+<main id="m"><p class="center mut" id="ld">Loading…</p></main>
+
+<script type="module">
+import { firebaseConfig } from "./config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const db = getFirestore(initializeApp(firebaseConfig));
+const t = new URLSearchParams(location.search).get("t");
+
+function fail(msg) { $("sub").textContent = msg; $("ld").textContent = "Please check you opened the full link from your message, or ask the organizer to send it again."; }
+
+if (!t || !/^[A-Za-z0-9]{10,40}$/.test(t)) fail("This link looks incomplete.");
+else {
+  try {
+    const s = await getDoc(doc(db, "reveals", t));
+    if (!s.exists()) fail("We couldn't find this match. The draw may have been redone.");
+    else {
+      const d = s.data(); $("ld").remove();
+      if (d.ev) { $("ttl").textContent = d.ev; document.title = d.ev + ": your match"; }
+      $("sub").textContent = `Hi ${d.g}! Here's who you're shopping for. Keep it a secret!`;
+      const m = $("m");
+      const h = el("h2", null, `You're getting gifts for ${d.p.length} pet${d.p.length > 1 ? "s" : ""}`); h.style.cssText = "font-size:clamp(26px,6vw,36px);margin-bottom:6px"; m.append(h);
+      m.append(el("p", "mut", (d.budget ? d.budget + ". " : "") + "Please check allergies before buying treats." + (d.exchange ? ` Gift exchange: ${d.exchange}.` : "")));
+      for (const p of d.p) {
+        const c = el("article", "card mp");
+        c.append(el("h3", null, p.n));
+        [p.t, p.s, p.b].filter(Boolean).forEach(x => c.append(el("span", "tag", x)));
+        c.append(el("div", "al", "Allergies: " + (p.al || "-")));
+        const dl = el("dl");
+        [["Age", p.a], ["Loves", p.l], ["Avoid", p.v], ["Wishlist", p.w], ["Pet parent", p.o], ["Deliver to", p.ad]].forEach(([k, v]) => {
+          if (!v && (k === "Wishlist" || k === "Deliver to")) return;
+          dl.append(el("dt", null, k));
+          const dd = el("dd");
+          if (k === "Wishlist") String(v).split("\n").forEach((line, i) => {
+            if (i) dd.append(document.createElement("br"));
+            if (/^https:\/\/\S+$/.test(line.trim())) { const a = el("a", null, line.trim()); a.href = line.trim(); a.target = "_blank"; a.rel = "noopener"; dd.append(a); }
+            else dd.append(line);
+          }); else dd.textContent = v || "-";
+          dl.append(dd);
+        });
+        c.append(dl); m.append(c);
+      }
+    }
+  } catch (e) { console.error(e); fail("Couldn't load your match. Check your internet and refresh."); }
+}
+</script>
+</body>
+</html>

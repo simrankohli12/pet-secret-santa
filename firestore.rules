@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CHANGE THIS to the same email as ADMIN_EMAIL in config.js
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "you@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function shortStr(v, max) { return v is string && v.size() <= max; }
+
+    match /events/{eid} {
+      // Anyone with the invite link can load the event details (name, budget, rules).
+      // Events can't be listed, so nobody can browse your events.
+      allow get: if true;
+      allow list, write: if isAdmin();
+
+      // Anyone with the invite link can join while signups are open. Only you can read entries.
+      match /entries/{id} {
+        allow create: if get(/databases/$(database)/documents/events/$(eid)).data.open == true
+          && request.resource.data.keys().hasOnly(['name','phone','email','addr','pets','createdAt'])
+          && shortStr(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+          && shortStr(request.resource.data.phone, 20)
+          && shortStr(request.resource.data.email, 120)
+          && shortStr(request.resource.data.addr, 400)
+          && request.resource.data.pets is list
+          && request.resource.data.pets.size() >= 1 && request.resource.data.pets.size() <= 6
+          && request.resource.data.createdAt == request.time;
+        allow read, update, delete: if isAdmin();
+      }
+
+      // The master list of matches: only you.
+      match /meta/{d} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // A reveal can be opened only with its exact secret link. Reveals can't be listed.
+    match /reveals/{token} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+  }
+}

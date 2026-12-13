@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Organizer dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="hero"><div class="hw"><div>
+<h1 id="ht">Organizer dashboard</h1>
+<p id="who">Only the organizer can use this page.</p>
+</div></div></header>
+<main>
+<section class="card center" id="login">
+<h2>Sign in</h2>
+<p class="mut">Use the organizer's Google account.</p>
+<button class="btn" id="si">Sign in with Google</button>
+<p class="err" id="le"></p>
+</section>
+
+<!-- Events list -->
+<div id="home" hidden>
+<section class="card">
+<h2>Your Secret Santas</h2>
+<div id="evs"></div>
+<p class="mut" id="noev" hidden>No events yet. Create your first one below.</p>
+</section>
+<section class="card">
+<h2 id="fh">Create a new Secret Santa</h2>
+<form id="ef" novalidate>
+<label for="en">Event name</label><input id="en" maxlength="80" placeholder="e.g. Secret Paws Santa 2026">
+<div class="row">
+<div><label for="eb">Budget</label><input id="eb" maxlength="80" value="₹500–₹1,000 per pet (feel free to go overboard!)"></div>
+<div><label for="ed">Sign up by <small>(optional)</small></label><input id="ed" maxlength="40" placeholder="e.g. 20 December"></div>
+</div>
+<label for="ex">Gift exchange date <small>(optional)</small></label><input id="ex" maxlength="40" placeholder="e.g. 25 December">
+<label for="er2">Rules <small>(one per line, shown as badges)</small></label><textarea id="er2" maxlength="400">One gift per pet, compulsory</textarea>
+<label for="eo">Message to participants <small>(optional)</small></label><textarea id="eo" maxlength="1000" placeholder="e.g. Gifts will be exchanged at the park meetup."></textarea>
+<div class="bar"><button class="btn" id="es">Create event</button><button type="button" class="btn ghost" id="ec" hidden>Cancel</button></div>
+<p class="err" id="ee"></p>
+</form>
+</section>
+<div class="bar"><button class="link" id="so">Sign out</button></div>
+</div>
+
+<!-- One event -->
+<div id="ev" hidden>
+<div class="bar" style="margin:0 0 12px"><button class="link" id="bk">← All events</button></div>
+<section class="card">
+<h2>Invite link</h2>
+<p class="mut">Share this link. Anyone who opens it can join while signups are open.</p>
+<p style="overflow-wrap:anywhere;font-weight:700" id="jl"></p>
+<div class="bar">
+<a class="btn wa" id="jwa" target="_blank" rel="noopener">Share on WhatsApp</a>
+<button class="btn ghost" id="jcp">Copy link</button>
+<a class="btn ghost" id="jop" target="_blank" rel="noopener">Open signup page</a>
+</div>
+</section>
+<section class="card">
+<div class="stats"><div><div class="big" id="cH">0</div>households</div><div><div class="big" id="cP">0</div>pets</div></div>
+<p class="mut" id="st"></p>
+<div class="bar"><button class="btn ghost" id="tog">Close signups</button><button class="btn ghost" id="edt">Edit event details</button><button class="link" id="del">Delete event</button></div>
+</section>
+<section class="card">
+<h2>Entries</h2>
+<div class="scroll"><table><thead><tr><th>Pet parent</th><th>Pets</th><th>Phone</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="mut" id="none" hidden>No entries yet. Share the invite link to get started.</p>
+<div id="det"></div>
+</section>
+<section class="card">
+<h2>Draw</h2>
+<p class="mut">Each household buys one gift per pet it owns. Nobody gets their own pets. Drawing also closes signups.</p>
+<div class="bar"><button class="btn" id="dr">Draw the matches</button></div>
+<p class="err" id="de"></p>
+</section>
+<section id="res" hidden>
+<section class="card">
+<h2>Send everyone their link</h2>
+<p class="mut" id="dt"></p>
+<div id="out"></div>
+</section>
+<section class="card">
+<h2>Master list</h2>
+<p class="mut">Only you can see this.</p>
+<div class="scroll"><table><thead><tr><th>Buyer</th><th>Buys for</th><th>Pet's parent</th></tr></thead><tbody id="ml"></tbody></table></div>
+<div class="bar"><button class="btn ghost" id="cpm">Copy master list</button></div>
+</section>
+</section>
+</div>
+</main>
+
+<script type="module">
+import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
+import { drawMatches, makeToken, phoneForWa } from "./logic.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, query, orderBy, deleteDoc, setDoc, updateDoc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const base = location.href.replace(/admin\.html.*$/, "");
+let events = [], cur = null, ev = null, entries = [], draw = null, editing = null;
+let homeUnsub = null, evUnsubs = [];
+
+async function copy(btn, text) { const o = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = "Copied!"; } catch { btn.textContent = "Copy failed"; } setTimeout(() => btn.textContent = o, 1800); }
+function confirmTap(btn, label, fn) { if (btn.dataset.sure) { delete btn.dataset.sure; fn(); } else { btn.dataset.sure = 1; const o = btn.textContent; btn.textContent = label; setTimeout(() => { if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = o; } }, 4000); } }
+function fail(e) { console.error(e); $("st").textContent = $("ee").textContent = "Something went wrong: " + (e.code || e.message) + ". Check firestore.rules has your email."; }
+
+$("si").onclick = async () => {
+  const p = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, p); }
+  catch (e) { if (/popup/.test(e.code || "")) signInWithRedirect(auth, p); else $("le").textContent = "Sign-in failed: " + (e.code || e.message); }
+};
+$("so").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  homeUnsub?.(); closeEvent();
+  if (!u) { $("login").hidden = false; $("home").hidden = $("ev").hidden = true; return; }
+  if (u.email !== ADMIN_EMAIL) { $("le").textContent = `${u.email} isn't the organizer account.`; signOut(auth); return; }
+  $("login").hidden = true; $("who").textContent = "Signed in as " + u.email;
+  homeUnsub = onSnapshot(query(collection(db, "events"), orderBy("createdAt", "desc")), s => { events = s.docs.map(d => ({ id: d.id, ...d.data() })); renderHome(); }, fail);
+  route();
+});
+window.addEventListener("hashchange", route);
+function route() {
+  if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return;
+  const id = location.hash.slice(1);
+  if (id && /^[A-Za-z0-9]{6,40}$/.test(id)) openEvent(id); else { closeEvent(); $("home").hidden = false; $("ev").hidden = true; $("ht").textContent = "Organizer dashboard"; }
+}
+
+/* ---------- Events list + form ---------- */
+function renderHome() {
+  const box = $("evs"); box.replaceChildren(); $("noev").hidden = events.length > 0;
+  for (const e of events) {
+    const c = el("article", "card mp"); c.style.cursor = "pointer";
+    c.append(el("h3", null, e.name), el("p", "mut", (e.open === false ? "Signups closed" : "Signups open") + (e.exchange ? " · Exchange " + e.exchange : "")));
+    c.onclick = () => location.hash = e.id; box.append(c);
+  }
+}
+function fillForm(e) {
+  $("en").value = e?.name || ""; $("eb").value = e?.budget ?? "₹500–₹1,000 per pet (feel free to go overboard!)"; $("ed").value = e?.deadline || ""; $("ex").value = e?.exchange || "";
+  $("er2").value = e ? (e.rules || []).join("\n") : "One gift per pet, compulsory"; $("eo").value = e?.note || "";
+  $("fh").textContent = e ? "Edit event details" : "Create a new Secret Santa"; $("es").textContent = e ? "Save changes" : "Create event"; $("ec").hidden = !e;
+}
+$("ef").onsubmit = async x => {
+  x.preventDefault(); $("ee").textContent = "";
+  const d = { name: $("en").value.trim(), budget: $("eb").value.trim(), deadline: $("ed").value.trim(), exchange: $("ex").value.trim(),
+    rules: $("er2").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6), note: $("eo").value.trim() };
+  if (!d.name) { $("ee").textContent = "Please give the event a name."; return; }
+  try {
+    if (editing) { await updateDoc(doc(db, "events", editing), d); const id = editing; editing = null; fillForm(null); location.hash = id; }
+    else { const id = makeToken(12); await setDoc(doc(db, "events", id), { ...d, open: true, createdAt: serverTimestamp() }); fillForm(null); location.hash = id; }
+  } catch (e) { fail(e); }
+};
+$("ec").onclick = () => { const id = editing; editing = null; fillForm(null); location.hash = id; };
+
+/* ---------- One event ---------- */
+function closeEvent() { evUnsubs.forEach(f => f()); evUnsubs = []; cur = null; }
+function openEvent(id) {
+  if (cur === id) return; closeEvent(); cur = id; ev = null; entries = []; draw = null;
+  $("home").hidden = true; $("ev").hidden = false; scrollTo(0, 0);
+  const join = base + "?e=" + id;
+  $("jl").textContent = join; $("jop").href = join;
+  evUnsubs.push(onSnapshot(doc(db, "events", id), s => {
+    if (!s.exists()) { location.hash = ""; return; }
+    ev = { id, ...s.data() }; $("ht").textContent = ev.name;
+    $("jwa").href = "https://wa.me/?text=" + encodeURIComponent(`🐾 Join our ${ev.name}! Sign up your pets here:\n${join}`);
+    $("tog").textContent = ev.open === false ? "Reopen signups" : "Close signups";
+    $("st").textContent = ev.open === false ? "Signups are closed." : "Signups are open.";
+  }, fail));
+  evUnsubs.push(onSnapshot(query(collection(db, "events", id, "entries"), orderBy("createdAt")), s => { entries = s.docs.map(d => ({ id: d.id, ...d.data() })); renderEntries(); }, fail));
+  evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "draw"), s => { draw = s.exists() ? s.data() : null; renderDraw(); }, fail));
+}
+$("bk").onclick = () => location.hash = "";
+$("jcp").onclick = e => copy(e.target, $("jl").textContent);
+$("tog").onclick = () => updateDoc(doc(db, "events", cur), { open: ev.open === false }).catch(fail);
+$("edt").onclick = () => { editing = cur; fillForm(ev); location.hash = ""; setTimeout(() => $("ef").scrollIntoView({ behavior: "smooth" }), 50); };
+$("del").onclick = e => confirmTap(e.target, "Tap again to delete everything", async () => {
+  try {
+    const id = cur, batch = writeBatch(db);
+    (await getDocs(collection(db, "events", id, "entries"))).forEach(d => batch.delete(d.ref));
+    (draw?.results || []).forEach(x => batch.delete(doc(db, "reveals", x.token)));
+    batch.delete(doc(db, "events", id, "meta", "draw")); batch.delete(doc(db, "events", id));
+    await batch.commit(); location.hash = "";
+  } catch (er) { fail(er); }
+});
+
+function renderEntries() {
+  $("cH").textContent = entries.length;
+  $("cP").textContent = entries.reduce((a, h) => a + (h.pets?.length || 0), 0);
+  $("none").hidden = entries.length > 0;
+  const tb = $("list"); tb.replaceChildren(); $("det").replaceChildren();
+  for (const h of entries) {
+    const tr = el("tr");
+    tr.append(el("td", null, h.name), el("td", null, (h.pets || []).map(p => `${p.name} (${p.type})`).join(", ")), el("td", null, h.phone));
+    const td = el("td"), v = el("button", "link", "View"), b = el("button", "link", "Remove");
+    v.onclick = () => showEntry(h);
+    b.onclick = () => confirmTap(b, "Tap again", () => deleteDoc(doc(db, "events", cur, "entries", h.id)).catch(fail));
+    td.append(v, b); tr.append(td); tb.append(tr);
+  }
+}
+function showEntry(h) {
+  const box = $("det"); box.replaceChildren();
+  const c = el("article", "card mp"); c.style.marginTop = "14px";
+  c.append(el("h3", null, h.name));
+  const dl = el("dl");
+  [["WhatsApp", h.phone], ["Email", h.email], ["Address", h.addr]].forEach(([k, v]) => { dl.append(el("dt", null, k), el("dd", null, v || "-")); });
+  (h.pets || []).forEach((p, i) => { dl.append(el("dt", null, "Pet " + (i + 1)), el("dd", null, `${p.name}, ${p.type}${p.breed ? " (" + p.breed + ")" : ""}, ${p.size}, age ${p.age || "-"}\nAllergies: ${p.allergy}\nLoves: ${p.loves || "-"}\nAvoid: ${p.avoid || "-"}\nWishlist: ${p.wish || "-"}`)); });
+  const x = el("button", "link", "Close"); x.onclick = () => box.replaceChildren();
+  c.append(dl, x); box.append(c); c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$("dr").onclick = () => { if (draw) confirmTap($("dr"), "Redraw? Old links will stop working. Tap again", doDraw); else doDraw(); };
+async function doDraw() {
+  const b = $("dr"); $("de").textContent = "";
+  const H = entries.map(e => ({ ...e, pets: e.pets || [] }));
+  const r = drawMatches(H);
+  if (r.error) { $("de").textContent = r.error; return; }
+  b.disabled = true; b.textContent = "Drawing…";
+  try {
+    const batch = writeBatch(db);
+    (draw?.results || []).forEach(x => batch.delete(doc(db, "reveals", x.token)));
+    const results = H.map((h, i) => {
+      const token = makeToken();
+      const gives = r.gives[i].map(({ hi, pi }) => ({ hi, p: H[hi].pets[pi] }));
+      batch.set(doc(db, "reveals", token), {
+        ev: ev.name, budget: ev.budget || "", exchange: ev.exchange || "", g: h.name,
+        p: gives.map(({ hi, p }) => ({ n: p.name, t: p.type, s: p.size, b: p.breed || "", a: p.age || "", al: p.allergy || "", l: p.loves || "", v: p.avoid || "", w: p.wish || "", o: H[hi].name, ad: H[hi].addr || "" }))
+      });
+      return { entryId: h.id, name: h.name, phone: h.phone || "", email: h.email || "", token,
+        gives: gives.map(({ hi, p }) => ({ pet: p.name, type: p.type, owner: H[hi].name })) };
+    });
+    batch.set(doc(db, "events", cur, "meta", "draw"), { results, at: serverTimestamp() });
+    batch.update(doc(db, "events", cur), { open: false });
+    await batch.commit();
+    setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100);
+  } catch (e) { console.error(e); $("de").textContent = "Draw failed to save: " + (e.code || e.message); }
+  finally { b.disabled = false; renderDraw(); }
+}
+
+function renderDraw() {
+  $("res").hidden = !draw; $("dr").textContent = draw ? "Redraw" : "Draw the matches";
+  if (!draw) return;
+  $("dt").textContent = draw.at ? "Drawn on " + draw.at.toDate().toLocaleString() : "";
+  const out = $("out"); out.replaceChildren();
+  const ml = $("ml"); ml.replaceChildren();
+  for (const x of draw.results) {
+    const link = base + "reveal.html?t=" + x.token;
+    const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
+    const c = el("article", "card mp");
+    c.append(el("h3", null, x.name));
+    c.append(el("p", "mut", `Buys for ${x.gives.length} pet${x.gives.length > 1 ? "s" : ""}`));
+    const bar = el("div", "bar");
+    if (x.phone) { const a = el("a", "btn wa", "Send on WhatsApp"); a.href = "https://wa.me/" + phoneForWa(x.phone) + "?text=" + encodeURIComponent(msg); a.target = "_blank"; a.rel = "noopener"; bar.append(a); }
+    if (x.email) { const a = el("a", "btn ghost", "Send by email"); a.href = `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent("Your " + (ev?.name || "Secret Santa") + " match")}&body=${encodeURIComponent(msg)}`; bar.append(a); }
+    const cb = el("button", "btn ghost", "Copy link"); cb.onclick = () => copy(cb, link); bar.append(cb);
+    c.append(bar); out.append(c);
+    for (const g of x.gives) { const tr = el("tr"); tr.append(el("td", null, x.name), el("td", null, `${g.pet} (${g.type})`), el("td", null, g.owner)); ml.append(tr); }
+  }
+}
+$("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => [...r.cells].map(c => c.textContent).join(" → ")).join("\n"));
+</script>
+</body>
+</html>
