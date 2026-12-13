@@ -176,7 +176,7 @@ function openEvent(id) {
   evUnsubs.push(onSnapshot(doc(db, "events", id), s => {
     if (!s.exists()) { location.hash = ""; return; }
     ev = { id, ...s.data() }; $("ht").textContent = ev.name;
-    $("jwa").href = "https://wa.me/?text=" + encodeURIComponent(`🐾 Join our ${ev.name}! Sign up your pets here:\n${join}`);
+    $("jwa").href = "https://wa.me/?text=" + encodeURIComponent(`Join our ${ev.name}! Sign up your pets here:\n${join}`);
     $("tog").textContent = ev.open === false ? "Reopen signups" : "Close signups";
     $("st").textContent = ev.open === false ? "Signups are closed." : "Signups are open.";
   }, fail));
@@ -258,7 +258,7 @@ function renderDraw() {
   const ml = $("ml"); ml.replaceChildren();
   for (const x of draw.results) {
     const link = base + "reveal.html?t=" + x.token;
-    const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
+    const msg = `Hi ${x.name}! Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
     const c = el("article", "card mp");
     c.append(el("h3", null, x.name));
     c.append(el("p", "mut", `Buys for ${x.gives.length} pet${x.gives.length > 1 ? "s" : ""}`));
