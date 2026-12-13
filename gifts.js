@@ -11,8 +11,8 @@ export const HOW_TO_PICK = [
 
 export const GIFT_GROUPS = [
   {
-    title: "Treats & meals",
-    note: "Always check allergies before buying food.",
+    title: "Fresh meals",
+    note: "Freshly cooked food. Check your match's allergies first.",
     items: [
       { name: "Homemade Chicken Steak", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-steak.webp",
         why: "High-quality protein from simple, whole ingredients. Baked, not fried.", good: ["Dogs", "Contains chicken"] },
@@ -21,7 +21,13 @@ export const GIFT_GROUPS = [
       { name: "Chicken Rice Wraps", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-wraps.webp",
         why: "Chicken rice wraps served with veggies and a single mulberry.", good: ["Dogs", "Contains chicken"] },
       { name: "Classic Chicken Bone", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-bone.webp",
-        why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs", "Contains chicken"] },
+        why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs", "Contains chicken"] }
+    ]
+  },
+  {
+    title: "Treats",
+    note: "Packaged treats that keep well. Check the protein against allergies.",
+    items: [
       { name: "Guinea Fowl Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹179", url: "https://canineindia.in/products/guinea-fowl-minis-1", img: "https://canineindia.in/cdn/shop/files/0746859F-1830-441F-8231-87E618C5DB22.jpg?v=1786516759&width=600",
         why: "Small bite-sized treats made with guinea fowl, an unusual protein. A good pick for dogs who are bored of chicken.", good: ["Dogs", "Contains guinea fowl", "Within budget"] },
       { name: "Quail Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/quail-minis", img: "https://canineindia.in/cdn/shop/files/26FA6248-FC58-4DD9-886A-4BEF8D58A7BE.jpg?v=1777466428&width=600",
