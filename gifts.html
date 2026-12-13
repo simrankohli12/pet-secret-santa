@@ -10,6 +10,7 @@
 .grp{margin-bottom:22px}
 .grp h2{font-size:26px;margin:0 0 4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.gift[hidden],.grp[hidden]{display:none}
 .gift{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink)}
 .gift:hover{border-color:var(--red)}
 .pic{width:calc(100% + 32px);margin:-16px -16px 6px;aspect-ratio:1/1;object-fit:cover;border-radius:14px 14px 0 0;background:#fff;display:block}
@@ -32,6 +33,9 @@
 .code b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:1px;color:var(--red)}
 .code span{font-size:13px;color:var(--mut)}
 .code button{margin-left:auto;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.flt{display:flex;gap:8px;margin:0 0 20px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.flt button{flex:1;min-height:46px;border:2px solid var(--red);border-radius:99px;background:var(--card);color:var(--red);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.flt button[aria-pressed=true]{background:var(--red);color:#fff}
 .small{font-size:13px;color:var(--mut);margin-top:20px}
 </style>
 </head>
@@ -52,11 +56,29 @@ if (back && /^[A-Za-z0-9]{10,40}$/.test(back)) { const a = el("a", "link", "← 
   const tips = el("div", "tips");
   HOW_TO_PICK.forEach(x => { const d = el("div", "tip"); d.append(el("b", null, x.t), el("span", null, x.d)); tips.append(d); });
   m.append(tips); }
+const kind = it => { const t = (it.good || []).join(" ").toLowerCase();
+  const dog = /dog/.test(t), cat = /cat/.test(t);
+  return /pet parent/.test(t) || (dog && cat) ? "both" : cat ? "cat" : "dog"; };
+const bar = el("div", "flt"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show gifts for");
+const sections = [];
+[["all", "All"], ["dog", "🐶 Dogs"], ["cat", "🐱 Cats"]].forEach(([v, l]) => {
+  const b = el("button", null, l); b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", v === "all");
+  b.onclick = () => { bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(v); };
+  bar.append(b);
+});
+m.prepend(bar);
+function apply(v) {
+  for (const { sec, cards } of sections) {
+    let shown = 0;
+    for (const { a, k } of cards) { const on = v === "all" || k === "both" || k === v; a.hidden = !on; if (on) shown++; }
+    sec.hidden = shown === 0;
+  }
+}
 for (const g of GIFT_GROUPS) {
   const s = el("section", "grp");
   s.append(el("h2", null, g.title));
   if (g.note) s.append(el("p", "mut", g.note));
-  const grid = el("div", "grid");
+  const grid = el("div", "grid"); const cards = [];
   for (const it of g.items) {
     const a = el("a", "gift"); a.href = it.url; a.target = "_blank"; a.rel = "noopener";
     if (it.img) { const im = el("img", "pic"); im.src = it.img; im.alt = it.name; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); a.append(im); }
@@ -72,9 +94,9 @@ for (const g of GIFT_GROUPS) {
     const tg = el("div", "tags");
     (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size|contains|check price|check size/i.test(x) ? "warn" : null, x)));
     a.append(tg, el("span", "go", it.cta || "Shop →"));
-    grid.append(a);
+    grid.append(a); cards.push({ a, k: kind(it) });
   }
-  s.append(grid); m.append(s);
+  s.append(grid); m.append(s); sections.push({ sec: s, cards });
 }
 m.append(el("p", "small", "Prices were checked on 13 Dec 2026 and may have changed. Tap through to see current prices and stock."));
 </script>
