@@ -13,7 +13,7 @@ export const GIFT_GROUPS = [
     title: "Treats & meals",
     note: "Always check allergies before buying food.",
     items: [
-      { name: "Fresh treats & meals", by: "The Barking Spoon", price: "DM for prices", url: "https://www.instagram.com/thebarkingspoon/", featured: true,
+      { name: "Fresh treats & meals", by: "The Barking Spoon", price: "DM for prices", url: "https://www.instagram.com/thebarkingspoon/", img: "",
         why: "Freshly made dog treats and meals. Message on Instagram to order, and mention your match's allergies.",
         good: ["Dogs", "Food lovers"] }
     ]
@@ -22,33 +22,33 @@ export const GIFT_GROUPS = [
     title: "Sniffing & puzzle toys",
     note: "Sniffing tires dogs out mentally. Great for busy minds and rainy days. Dog toys from For The Love Of Dog.",
     items: [
-      { name: "Snuffle Pouch", by: "For The Love Of Dog", price: "₹699", url: "https://fortheloveofdog.co.in/",
+      { name: "Snuffle Pouch", by: "For The Love Of Dog", price: "₹699", url: "https://fortheloveofdog.co.in/products/snuffle-pouch", img: "https://fortheloveofdog.co.in/cdn/shop/files/SNUFFLEPOUCH.gif?v=1730040269&width=600",
         why: "Hide treats inside and let them sniff them out. Easy for beginners.", good: ["Dogs", "Sniffers", "Within budget"] },
-      { name: "SniffMas Reindeer", by: "For The Love Of Dog", price: "₹999", url: "https://fortheloveofdog.co.in/collections/christmas-specials",
+      { name: "SniffMas Reindeer", by: "For The Love Of Dog", price: "₹999", url: "https://fortheloveofdog.co.in/products/snuffle-reindeer", img: "https://fortheloveofdog.co.in/cdn/shop/files/1_cc31367a-48ca-4ba9-acf8-f9620bbb8dc8.png?v=1796379443&width=600",
         why: "A Christmas reindeer with fleece folds to tuck treats into. Festive and enriching.", good: ["Dogs", "Christmas special", "Sniffers"] },
-      { name: "Snuffle Pupcakes", by: "For The Love Of Dog", price: "From ₹479", url: "https://fortheloveofdog.co.in/",
+      { name: "Snuffle Pupcakes", by: "For The Love Of Dog", price: "From ₹479", url: "https://fortheloveofdog.co.in/products/snuffle-pupcakes", img: "https://fortheloveofdog.co.in/cdn/shop/files/Cupcake-Snuffles-1-500x500.png?v=1712427328&width=600",
         why: "Small snuffle toy at a lower price. Pair it with treats to fill the budget.", good: ["Dogs", "Small dogs", "Pairs well with treats"] },
-      { name: "Sniffer Mat", by: "For The Love Of Dog", price: "₹1,499", url: "https://fortheloveofdog.co.in/",
+      { name: "Sniffer Mat", by: "For The Love Of Dog", price: "₹1,499", url: "https://fortheloveofdog.co.in/products/sniffer-mats", img: "https://fortheloveofdog.co.in/cdn/shop/files/Sniffer-Mat-1-600x600.png?v=1711994161&width=600",
         why: "A full snuffle mat for scattering kibble or treats. A bigger, go-overboard gift.", good: ["Dogs", "Fast eaters", "Above budget"] }
     ]
   },
   {
     title: "Chew & play toys",
     items: [
-      { name: "The Chew Sneaker", by: "Two and a Half Tails", price: "₹899", url: "https://www.twoandahalftails.com/products/the-chew-sneaker?variant=58671724429637",
+      { name: "The Chew Sneaker", by: "Two and a Half Tails", price: "₹899", url: "https://www.twoandahalftails.com/products/the-chew-sneaker?variant=58671724429637", img: "https://www.twoandahalftails.com/cdn/shop/files/Replace_the_show_in_img1_with__Nano_Banana_2_71297.webp?v=1788979720",
         why: "A canvas sneaker with rope laces and a hidden treat pocket. Lets them 'chew a shoe' safely. The laces fray with heavy chewing.", good: ["Dogs", "Shoe and lace chewers", "Supervise puppies"] },
-      { name: "Balloon Tug & Squeaky Gift Combo", by: "For The Love Of Dog", price: "₹629", url: "https://fortheloveofdog.co.in/collections/christmas-specials",
+      { name: "Balloon Tug & Squeaky Gift Combo", by: "For The Love Of Dog", price: "₹629", url: "https://fortheloveofdog.co.in/products/balloon-tug", img: "https://fortheloveofdog.co.in/cdn/shop/files/6_f3495a77-2fce-4772-b759-21cd5a01e0b3.png?v=1729824328&width=600",
         why: "A tug toy plus a squeaky gift-box toy, both festive. Good value as a pair.", good: ["Dogs", "Tug lovers", "Christmas special"] },
-      { name: "Santa's Squeak Sack", by: "For The Love Of Dog", price: "₹349", url: "https://fortheloveofdog.co.in/collections/christmas-specials",
+      { name: "Santa's Squeak Sack", by: "For The Love Of Dog", price: "₹349", url: "https://fortheloveofdog.co.in/products/santas-squeak-sack", img: "https://fortheloveofdog.co.in/cdn/shop/files/1_54b6f49f-ad73-4a7c-a849-c4495218d780.png?v=1796500971&width=600",
         why: "A small festive squeaky toy. Add treats or a second toy to reach the budget.", good: ["Dogs", "Squeak lovers", "Add-on"] },
-      { name: "Yak chews", by: "For The Love Of Dog", price: "See site", url: "https://fortheloveofdog.co.in/products/yak-chews",
-        why: "Long-lasting natural chews made from milk. Pick a size bigger than you think for strong chewers.", good: ["Dogs", "Strong chewers", "Pick by size"] }
+      { name: "Flavoured yak chews", by: "For The Love Of Dog", price: "₹299 S · ₹599 M · ₹849 L", url: "https://fortheloveofdog.co.in/products/yak-chews", img: "https://cdn.shopify.com/s/files/1/0687/7744/3573/files/1_31e4b428-ba95-463d-8a43-de73d1e6814f.png?v=1731852624",
+        why: "Long-lasting chews in blueberry, strawberry or mango (mango in medium only). Go a size up for strong chewers.", good: ["Dogs", "Strong chewers", "Pick by size"] }
     ]
   },
   {
     title: "Comfort",
     items: [
-      { name: "Trixie Cooling Mat", by: "Heads Up For Tails", price: "From ₹1,395 (M)", url: "https://headsupfortails.com/products/trixie-cooling-mat-blue-65-50-cm",
+      { name: "Trixie Cooling Mat", by: "Heads Up For Tails", price: "From ₹1,395 (M)", url: "https://headsupfortails.com/products/trixie-cooling-mat-blue-65-50-cm", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/products/TrixieCoolingMatForDogs-Blue_d759af17-38c7-4cd8-9497-5d1acc36b8c2.jpg?v=1757406183",
         why: "A pressure-activated gel mat that cools when they lie on it. No water, ice or electricity needed. Comes in M (40×30 cm) up to XXL; pick by the pet's size. Not recommended for puppies without asking a vet.",
         good: ["Dogs", "Cats too", "Above budget", "Pick by size"] }
     ]
@@ -57,7 +57,7 @@ export const GIFT_GROUPS = [
     title: "For the pet parent",
     note: "Optional extra, just for fun.",
     items: [
-      { name: "Pet hair keepsake keychain", by: "Talking Dog Club", price: "₹299", url: "https://www.talkingdogclub.com/products/dog-hair-keepsake-capsule-key-chain-christmas-decoration-shih-tzu",
+      { name: "Pet hair keepsake keychain", by: "Talking Dog Club", price: "₹299", url: "https://www.talkingdogclub.com/products/dog-hair-keepsake-capsule-key-chain-christmas-decoration-shih-tzu", img: "https://www.talkingdogclub.com/cdn/shop/files/9E9707FF-FBF5-4298-9E13-8C307E0F567E.png?v=1780244291",
         why: "A clear resin keychain that holds a few strands of their pet's hair. This one is Shih Tzu-shaped and was sold out when we checked.", good: ["Pet parents", "Keepsake", "Check stock"] }
     ]
   }
