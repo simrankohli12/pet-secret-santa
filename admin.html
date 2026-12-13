@@ -73,7 +73,8 @@
 <section class="card">
 <h2>Draw</h2>
 <p class="mut">Each household buys one gift per pet it owns. Nobody gets their own pets. Drawing also closes signups.</p>
-<div class="bar"><button class="btn" id="dr">Draw the matches</button></div>
+<p class="mut" id="lt" hidden></p>
+<div class="bar"><button class="btn" id="late" hidden>Add late joiners</button><button class="btn" id="dr">Draw the matches</button></div>
 <p class="err" id="de"></p>
 </section>
 <section id="res" hidden>
@@ -94,7 +95,7 @@
 
 <script type="module">
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
-import { drawMatches, makeToken, phoneForWa } from "./logic.js";
+import { drawMatches, addLate, makeToken, phoneForWa } from "./logic.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, query, orderBy, deleteDoc, setDoc, updateDoc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -180,7 +181,7 @@ function openEvent(id) {
     $("tog").textContent = ev.open === false ? "Reopen signups" : "Close signups";
     $("st").textContent = ev.open === false ? "Signups are closed." : "Signups are open.";
   }, fail));
-  evUnsubs.push(onSnapshot(query(collection(db, "events", id, "entries"), orderBy("createdAt")), s => { entries = s.docs.map(d => ({ id: d.id, ...d.data() })); renderEntries(); }, fail));
+  evUnsubs.push(onSnapshot(query(collection(db, "events", id, "entries"), orderBy("createdAt")), s => { entries = s.docs.map(d => ({ id: d.id, ...d.data() })); renderEntries(); renderDraw(); }, fail));
   evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "draw"), s => { draw = s.exists() ? s.data() : null; renderDraw(); }, fail));
 }
 $("bk").onclick = () => location.hash = "";
@@ -222,36 +223,85 @@ function showEntry(h) {
   c.append(dl, x); box.append(c); c.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-$("dr").onclick = () => { if (draw) confirmTap($("dr"), "Redraw? Old links will stop working. Tap again", doDraw); else doDraw(); };
+$("dr").onclick = () => { if (draw) confirmTap($("dr"), "Reshuffle EVERYONE? All old links stop working. Tap again", doDraw); else doDraw(); };
+$("late").onclick = () => doLate();
+
+// Turn a saved draw into [{giver, owner, pi}] using entry ids (works for older draws too).
+function currentAssign() {
+  const byName = n => entries.find(e => e.name === n);
+  const out = [];
+  for (const r of draw.results) for (const g of r.gives) {
+    let owner = g.ownerId, pi = g.pi;
+    if (owner === undefined) { const e = byName(g.owner); owner = e?.id; pi = e ? (e.pets || []).findIndex(p => p.name === g.pet) : -1; }
+    out.push({ giver: r.entryId, owner, pi });
+  }
+  return out;
+}
+function lateJoiners() { return draw ? entries.filter(e => !draw.results.some(r => r.entryId === e.id)) : []; }
+function removedAfterDraw() { return draw ? draw.results.filter(r => !entries.some(e => e.id === r.entryId)) : []; }
+
+// Save a full assignment. Keeps each person's link (token) unless fresh = true.
+async function saveAssign(assign, { fresh = false, changed = [] } = {}) {
+  const E = Object.fromEntries(entries.map(e => [e.id, { ...e, pets: e.pets || [] }]));
+  const oldTok = Object.fromEntries((draw?.results || []).map(r => [r.entryId, r.token]));
+  const batch = writeBatch(db);
+  if (fresh) Object.values(oldTok).forEach(t => batch.delete(doc(db, "reveals", t)));
+  const results = [];
+  const order = [...(draw && !fresh ? draw.results.map(r => r.entryId).filter(id => E[id]) : []), ...entries.map(e => e.id)].filter((v, i, a) => a.indexOf(v) === i);
+  for (const id of order) {
+    const h = E[id]; if (!h) continue;
+    const mine = assign.filter(x => x.giver === id && E[x.owner] && E[x.owner].pets[x.pi]);
+    const isNew = !oldTok[id] || fresh;
+    const token = isNew ? makeToken() : oldTok[id];
+    const touched = isNew || changed.includes(id);
+    const gives = mine.map(x => { const o = E[x.owner], p = o.pets[x.pi]; return { pet: p.name, type: p.type, owner: o.name, ownerId: x.owner, pi: x.pi, p, o }; });
+    if (touched) batch.set(doc(db, "reveals", token), {
+      ev: ev.name, budget: ev.budget || "", exchange: ev.exchange || "", g: h.name,
+      p: gives.map(({ p, o }) => ({ n: p.name, t: p.type, s: p.size, b: p.breed || "", a: p.age || "", al: p.allergy || "", l: p.loves || "", v: p.avoid || "", w: p.wish || "", o: o.name, ad: o.addr || "" }))
+    });
+    results.push({ entryId: id, name: h.name, phone: h.phone || "", email: h.email || "", token,
+      status: fresh ? "" : (!oldTok[id] ? "new" : changed.includes(id) ? "changed" : ""),
+      gives: gives.map(({ pet, type, owner, ownerId, pi }) => ({ pet, type, owner, ownerId, pi })) });
+  }
+  batch.set(doc(db, "events", cur, "meta", "draw"), { results, at: serverTimestamp() });
+  batch.update(doc(db, "events", cur), { open: false });
+  await batch.commit();
+}
+
 async function doDraw() {
   const b = $("dr"); $("de").textContent = "";
   const H = entries.map(e => ({ ...e, pets: e.pets || [] }));
   const r = drawMatches(H);
   if (r.error) { $("de").textContent = r.error; return; }
+  const assign = [];
+  r.gives.forEach((g, i) => g.forEach(({ hi, pi }) => assign.push({ giver: H[i].id, owner: H[hi].id, pi })));
   b.disabled = true; b.textContent = "Drawing…";
-  try {
-    const batch = writeBatch(db);
-    (draw?.results || []).forEach(x => batch.delete(doc(db, "reveals", x.token)));
-    const results = H.map((h, i) => {
-      const token = makeToken();
-      const gives = r.gives[i].map(({ hi, pi }) => ({ hi, p: H[hi].pets[pi] }));
-      batch.set(doc(db, "reveals", token), {
-        ev: ev.name, budget: ev.budget || "", exchange: ev.exchange || "", g: h.name,
-        p: gives.map(({ hi, p }) => ({ n: p.name, t: p.type, s: p.size, b: p.breed || "", a: p.age || "", al: p.allergy || "", l: p.loves || "", v: p.avoid || "", w: p.wish || "", o: H[hi].name, ad: H[hi].addr || "" }))
-      });
-      return { entryId: h.id, name: h.name, phone: h.phone || "", email: h.email || "", token,
-        gives: gives.map(({ hi, p }) => ({ pet: p.name, type: p.type, owner: H[hi].name })) };
-    });
-    batch.set(doc(db, "events", cur, "meta", "draw"), { results, at: serverTimestamp() });
-    batch.update(doc(db, "events", cur), { open: false });
-    await batch.commit();
-    setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100);
-  } catch (e) { console.error(e); $("de").textContent = "Draw failed to save: " + (e.code || e.message); }
+  try { await saveAssign(assign, { fresh: true }); setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100); }
+  catch (e) { console.error(e); $("de").textContent = "Draw failed to save: " + (e.code || e.message); }
+  finally { b.disabled = false; renderDraw(); }
+}
+
+async function doLate() {
+  const b = $("late"); $("de").textContent = "";
+  const late = lateJoiners().map(e => ({ id: e.id, pets: e.pets || [] }));
+  const r = addLate(currentAssign().filter(x => entries.some(e => e.id === x.owner) && entries.some(e => e.id === x.giver)), late);
+  if (r.error) { $("de").textContent = r.error; return; }
+  b.disabled = true; b.textContent = "Adding…";
+  try { await saveAssign(r.assign, { changed: r.changed }); setTimeout(() => $("res").scrollIntoView({ behavior: "smooth" }), 100); }
+  catch (e) { console.error(e); $("de").textContent = "Couldn't save: " + (e.code || e.message); }
   finally { b.disabled = false; renderDraw(); }
 }
 
 function renderDraw() {
-  $("res").hidden = !draw; $("dr").textContent = draw ? "Redraw" : "Draw the matches";
+  $("res").hidden = !draw;
+  const late = lateJoiners(), gone = removedAfterDraw();
+  $("dr").textContent = draw ? "Reshuffle everyone" : "Draw the matches";
+  $("dr").className = draw ? "btn ghost" : "btn";
+  $("late").hidden = !(draw && late.length);
+  $("late").textContent = `Add ${late.length} late joiner${late.length > 1 ? "s" : ""} (keeps other matches)`;
+  $("lt").hidden = !(draw && (late.length || gone.length));
+  $("lt").textContent = (late.length ? `${late.map(e => e.name).join(", ")} joined after the draw. ` : "") +
+    (gone.length ? `${gone.map(r => r.name).join(", ")} was removed after the draw, so their pets have no Santa and the gifts they were buying are unassigned. Use Reshuffle everyone to fix that.` : "");
   if (!draw) return;
   $("dt").textContent = draw.at ? "Drawn on " + draw.at.toDate().toLocaleString() : "";
   const out = $("out"); out.replaceChildren();
@@ -261,6 +311,7 @@ function renderDraw() {
     const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
     const c = el("article", "card mp");
     c.append(el("h3", null, x.name));
+    if (x.status) { const t = el("span", "tag", x.status === "new" ? "New - send link" : "Match changed - send again"); t.style.background = "var(--gold)"; t.style.color = "#2a1418"; c.append(t); }
     c.append(el("p", "mut", `Buys for ${x.gives.length} pet${x.gives.length > 1 ? "s" : ""}`));
     const bar = el("div", "bar");
     if (x.phone) { const a = el("a", "btn wa", "Send on WhatsApp"); a.href = "https://api.whatsapp.com/send?phone=" + phoneForWa(x.phone) + "&text=" + encodeURIComponent(msg); a.target = "_blank"; a.rel = "noopener"; bar.append(a); }
