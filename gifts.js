@@ -122,7 +122,11 @@ export const GIFT_GROUPS = [
     note: "Optional extra, just for fun.",
     items: [
       { name: "Pet hair keepsake keychain", by: "Talking Dog Club", price: "₹299", url: "https://www.talkingdogclub.com/products/dog-hair-keepsake-capsule-key-chain-christmas-decoration-shih-tzu", img: "https://www.talkingdogclub.com/cdn/shop/files/9E9707FF-FBF5-4298-9E13-8C307E0F567E.png?v=1780244291",
-        why: "A clear resin keychain that holds a few strands of their pet's hair. This one is Shih Tzu-shaped and was sold out when we checked.", good: ["Pet parents", "Keepsake", "Check stock"] }
+        why: "A clear resin keychain that holds a few strands of their pet's hair. This one is Shih Tzu-shaped and was sold out when we checked.", good: ["Pet parents", "Keepsake", "Check stock"] },
+      { name: "Embroidered pet-parent caps", by: "Hoomans", price: "₹940", url: "https://www.hoomans.in/collections/caps", img: "https://www.hoomans.in/cdn/shop/files/EDCap.png?v=1775833955&width=480",
+        why: "Embroidered caps for dog and cat people, like 'Easily distracted by DOGS' and 'Dog Walking is My Cardio'. Pick the one that suits your match.", good: ["Pet parents", "Dog & cat designs"] },
+      { name: "Inkless paw print kit with photo frames", by: "Nabance on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0CSD75CB8",
+        why: "A mess-free inkless pad to capture their pet's paw print, with imprint cards and photo frames to display it. A sweet keepsake.", good: ["Pet parents", "Keepsake", "Check price on Amazon"] }
     ]
   }
 ];
