@@ -36,6 +36,8 @@
 .flt{display:flex;gap:8px;margin:0 0 20px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
 .flt button{flex:1;min-height:46px;border:2px solid var(--red);border-radius:99px;background:var(--card);color:var(--red);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .flt button[aria-pressed=true]{background:var(--red);color:#fff}
+.quick{margin:0 0 4px;font-size:15px;color:var(--mut)}
+.quick b{color:var(--ink)}
 .small{font-size:13px;color:var(--mut);margin-top:20px}
 </style>
 </head>
@@ -52,10 +54,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const m = document.getElementById("m");
 const back = new URLSearchParams(location.search).get("from");
 if (back && /^[A-Za-z0-9]{10,40}$/.test(back)) { const a = el("a", "link", "← Back to my match"); a.href = "reveal.html?t=" + back; a.style.cssText = "display:inline-block;margin-bottom:14px;text-decoration:none"; m.append(a); }
-{ const h = el("h2", null, "How to pick"); h.style.cssText = "font-size:26px;margin:0 0 4px"; m.append(h);
-  const tips = el("div", "tips");
-  HOW_TO_PICK.forEach(x => { const d = el("div", "tip"); d.append(el("b", null, x.t), el("span", null, x.d)); tips.append(d); });
-  m.append(tips); }
+{ const q = el("p", "quick"); q.append(el("b", null, "Quick tips: "), "check allergies first · match the toy to their size · a toy + treats fits ₹500–₹1,000 nicely."); m.append(q); }
 const kind = it => { const t = (it.good || []).join(" ").toLowerCase();
   const dog = /dog/.test(t), cat = /cat/.test(t);
   return /pet parent/.test(t) || (dog && cat) ? "both" : cat ? "cat" : "dog"; };
@@ -66,7 +65,7 @@ const sections = [];
   b.onclick = () => { bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(v); };
   bar.append(b);
 });
-m.prepend(bar);
+m.append(bar);
 function apply(v) {
   for (const { sec, cards } of sections) {
     let shown = 0;
