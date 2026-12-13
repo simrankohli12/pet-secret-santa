@@ -52,14 +52,14 @@ export const GIFT_GROUPS = [
         why: "Small snuffle toy at a lower price. Pair it with treats to fill the budget.", good: ["Dogs", "Small dogs", "Pairs well with treats"] },
       { name: "Sniffer Mat", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "₹1,499", url: "https://fortheloveofdog.co.in/products/sniffer-mats", img: "https://fortheloveofdog.co.in/cdn/shop/files/Sniffer-Mat-1-600x600.png?v=1711994161&width=600",
         why: "A full snuffle mat for scattering kibble or treats. A bigger, go-overboard gift.", good: ["Dogs", "Fast eaters", "Above budget"] },
-      { name: "The Sniffari Lunch Box", by: "Two and a Half Tails", price: "₹1,299", url: "https://www.twoandahalftails.com/products/the-sniffari-lunch-box?variant=58671722070341", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/Using_the_attached_reference_p_Nano_Banana_2_98182.webp?v=1787859317",
+      { name: "The Sniffari Lunch Box", by: "Two and a Half Tails", code: "TBS10", codeNote: "at checkout", price: "₹1,299", url: "https://www.twoandahalftails.com/products/the-sniffari-lunch-box?variant=58671722070341", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/Using_the_attached_reference_p_Nano_Banana_2_98182.webp?v=1787859317",
         why: "A fabric lunch box with six hidden compartments to fill with treats or kibble, so they sniff out each one. Great for gulpers and dogs left home alone. Not a chew toy, so supervise at first.", good: ["Dogs", "Sniffers", "Above budget"] }
     ]
   },
   {
     title: "Chew & play toys",
     items: [
-      { name: "The Chew Sneaker", by: "Two and a Half Tails", price: "₹899", url: "https://www.twoandahalftails.com/products/the-chew-sneaker?variant=58671724429637", img: "https://www.twoandahalftails.com/cdn/shop/files/Replace_the_show_in_img1_with__Nano_Banana_2_71297.webp?v=1788979720",
+      { name: "The Chew Sneaker", by: "Two and a Half Tails", code: "TBS10", codeNote: "at checkout", price: "₹899", url: "https://www.twoandahalftails.com/products/the-chew-sneaker?variant=58671724429637", img: "https://www.twoandahalftails.com/cdn/shop/files/Replace_the_show_in_img1_with__Nano_Banana_2_71297.webp?v=1788979720",
         why: "A canvas sneaker with rope laces and a hidden treat pocket. Lets them 'chew a shoe' safely. The laces fray with heavy chewing.", good: ["Dogs", "Shoe and lace chewers", "Supervise puppies"] },
       { name: "Balloon Tug & Squeaky Gift Combo", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "₹629", url: "https://fortheloveofdog.co.in/products/balloon-tug", img: "https://fortheloveofdog.co.in/cdn/shop/files/6_f3495a77-2fce-4772-b759-21cd5a01e0b3.png?v=1729824328&width=600",
         why: "A tug toy plus a squeaky gift-box toy, both festive. Good value as a pair.", good: ["Dogs", "Tug lovers", "Christmas special"] },
@@ -109,7 +109,7 @@ export const GIFT_GROUPS = [
         why: "A light, leak-proof 285 ml water dispenser with a silicone sleeve and carry strap. Made for walks, hikes and travel. Comes in pink or blue.", good: ["Small dogs", "Walks", "Check price on Amazon"] },
       { name: "Hydrate stainless steel travel bottle (750 ml)", by: "Talking Dog Club", price: "₹1,478", url: "https://www.talkingdogclub.com/products/hydrate-stainless-steel-travel-water-bottle-for-dogs", img: "https://cdn.shopify.com/s/files/1/0577/6356/1634/files/PhotoRoom_20230803_181531.jpg?v=1692722874",
         why: "A 750 ml rust-resistant steel bottle whose lid flips out into a drinking bowl. Leak-proof, with a loop handle to clip onto a bag.", good: ["Medium & big dogs", "Walks", "Above budget"] },
-      { name: "Pocket bottle with built-in bowl", by: "Two and a Half Tails", price: "₹999", url: "https://www.twoandahalftails.com/products/pocket-bottle?variant=59843461906757", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/pocket-bottle-1-front.webp?v=1792957785",
+      { name: "Pocket bottle with built-in bowl", by: "Two and a Half Tails", code: "TBS10", codeNote: "at checkout", price: "₹999", url: "https://www.twoandahalftails.com/products/pocket-bottle?variant=59843461906757", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/pocket-bottle-1-front.webp?v=1792957785",
         why: "Press a button to fill the silicone bowl on top. Leftover water drains back in, and the bowl folds and straps shut. Comes apart for cleaning. Blue or grey.", good: ["Dogs", "Walks", "Within budget"] }
     ]
   },
