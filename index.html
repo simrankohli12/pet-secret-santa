@@ -107,7 +107,15 @@ else {
     else {
       const ev = s.data();
       document.title = ev.name; $("ttl").textContent = ev.name;
-      const chips = [ev.budget, ...(ev.rules || [])];
+      const chips = [ev.budget];
+      const rules = ev.rules || [];
+      if (rules.length) {
+        const sec = document.createElement("section"); sec.className = "card";
+        const h = document.createElement("h2"); h.textContent = "Rules"; sec.append(h);
+        const ul = document.createElement("ul"); ul.style.cssText = "margin:0;padding-left:20px";
+        rules.forEach(r => { const li = document.createElement("li"); li.textContent = r; li.style.margin = "4px 0"; ul.append(li); });
+        sec.append(ul); $("f").prepend(sec);
+      }
       if (ev.deadline) chips.push("Sign up by " + ev.deadline);
       if (ev.exchange) chips.push("Gift exchange: " + ev.exchange);
       chips.filter(Boolean).forEach(c => { const x = document.createElement("span"); x.textContent = c; $("chips").append(x); });
