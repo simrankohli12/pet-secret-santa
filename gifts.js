@@ -34,6 +34,8 @@ export const GIFT_GROUPS = [
         why: "A special pork liver treat. A rich, high-value reward that fills most of the budget on its own.", good: ["Dogs", "Contains pork", "Within budget"] },
       { name: "Ocean Mix – Small Fish Variety", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹89", url: "https://canineindia.in/products/ocean-mix-small-fish-variety", img: "https://canineindia.in/cdn/shop/files/58627FE0-6049-4CEF-A471-A3A9F722C925.jpg?v=1756985423&width=600",
         why: "A mix of small fish. A low-cost add-on, and a chicken-free option.", good: ["Dogs", "Contains fish", "Chicken-free", "Add-on"] },
+      { name: "Air-dried Chicken & Strawberry Jerky (50 g)", by: "Benny's Bowl on Amazon", price: "₹249 (3 for ₹699 on their site)", url: "https://www.amazon.in/dp/B0D97ZTKX3", img: "https://cdn.shopify.com/s/files/1/0625/4483/8826/files/ProductImage1_1.png?v=1720719403",
+        why: "Air-dried chicken jerky with strawberries. Chicken gives lean protein, and the strawberries add antioxidants. A small, sweet-ish add-on treat.", good: ["Dogs", "Contains chicken", "Add-on"] },
       { name: "Sara's Dehydrated Chicken Jerky (70 g)", by: "Heads Up For Tails", price: "₹332 · ₹643 for 2", url: "https://headsupfortails.com/products/saras-doggie-treats-chicken-jerky-70-g", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/files/DSC_3323.jpg?v=1784541106",
         why: "Single-ingredient jerky: just chicken breast, dehydrated in small batches. Grain-free, high-protein and low-fat, with no preservatives. Keeps up to a month in the fridge once opened.", good: ["Dogs", "Contains chicken", "Puppies & seniors"] }
     ]
