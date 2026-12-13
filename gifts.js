@@ -26,12 +26,14 @@ export const GIFT_GROUPS = [
     title: "Treats",
     note: "Packaged treats that keep well. Check the protein against allergies.",
     items: [
-      { name: "Guinea Fowl Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹179", url: "https://canineindia.in/products/guinea-fowl-minis-1", img: "https://canineindia.in/cdn/shop/files/0746859F-1830-441F-8231-87E618C5DB22.jpg?v=1786516759&width=600",
-        why: "Small bite-sized treats made with guinea fowl, an unusual protein. A good pick for dogs who are bored of chicken.", good: ["Dogs", "Contains guinea fowl", "Within budget"] },
-      { name: "Quail Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/quail-minis", img: "https://canineindia.in/cdn/shop/files/26FA6248-FC58-4DD9-886A-4BEF8D58A7BE.jpg?v=1777466428&width=600",
-        why: "Bite-sized quail treats. Pair two or three flavours (pork, buffalo and quail minis are the same price) to fill the budget.", good: ["Dogs", "Contains quail", "Mix flavours"] },
-      { name: "Fish Chewies – Crunchy Chunks", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹229", url: "https://canineindia.in/products/fish-chewies-crunchy-chunks", img: "https://canineindia.in/cdn/shop/files/344CBE23-D92E-44F8-AE99-F546160F18E3.jpg?v=1777978310&width=600",
-        why: "Crunchy fish chunks to chew on. A handy choice for dogs who can't have chicken.", good: ["Dogs", "Contains fish", "Chicken-free"] },
+      { name: "Duck Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/duck-minis", img: "https://canineindia.in/cdn/shop/files/A4D1B6BC-C43B-42EE-8F02-4C1F53BF3F84.jpg?v=1792137292&width=600",
+        why: "Bite-sized duck treats. Duck is a good change for dogs who are bored of chicken.", good: ["Dogs", "Contains duck", "Within budget"] },
+      { name: "Chicken Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/chicken-minis", img: "https://canineindia.in/cdn/shop/files/96ED575D-60BB-4DBE-961A-C444AA7BE5C6.jpg?v=1783504293&width=600",
+        why: "Bite-sized chicken treats, handy for training and rewards. Mix two or three flavours to fill the budget.", good: ["Dogs", "Contains chicken", "Mix flavours"] },
+      { name: "Pork Liver (special)", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹799", url: "https://canineindia.in/products/pork-liver", img: "https://canineindia.in/cdn/shop/files/A2C4DA7A-8004-4549-983B-C45C2B2EEC32.jpg?v=1764246120&width=600",
+        why: "A special pork liver treat. A rich, high-value reward that fills most of the budget on its own.", good: ["Dogs", "Contains pork", "Within budget"] },
+      { name: "Ocean Mix – Small Fish Variety", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹89", url: "https://canineindia.in/products/ocean-mix-small-fish-variety", img: "https://canineindia.in/cdn/shop/files/58627FE0-6049-4CEF-A471-A3A9F722C925.jpg?v=1756985423&width=600",
+        why: "A mix of small fish. A low-cost add-on, and a chicken-free option.", good: ["Dogs", "Contains fish", "Chicken-free", "Add-on"] },
       { name: "Sara's Dehydrated Chicken Jerky (70 g)", by: "Heads Up For Tails", price: "₹332 · ₹643 for 2", url: "https://headsupfortails.com/products/saras-doggie-treats-chicken-jerky-70-g", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/files/DSC_3323.jpg?v=1784541106",
         why: "Single-ingredient jerky: just chicken breast, dehydrated in small batches. Grain-free, high-protein and low-fat, with no preservatives. Keeps up to a month in the fridge once opened.", good: ["Dogs", "Contains chicken", "Puppies & seniors"] }
     ]
