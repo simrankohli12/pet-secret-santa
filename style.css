@@ -10,7 +10,7 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .hero{background:var(--deep);color:#fff;padding:34px 16px 36px;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:url(doodles.webp) center/620px auto repeat;opacity:.16;pointer-events:none}
 .hero>.hw{position:relative}
-.hero>.hw{max-width:820px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
+.hero>.hw{max-width:980px;margin:0 auto;display:flex;gap:24px;align-items:center}
 .hw>div{flex:1}
 .hero h1{font-size:clamp(32px,7vw,50px)}
 .hero p{margin:10px 0 0;color:#ffe3e8;max-width:50ch}
@@ -56,7 +56,7 @@ dt{font-weight:700;color:var(--mut)}dd{margin:0;white-space:pre-line;overflow-wr
 .fmt{display:flex;gap:6px;align-items:center;margin:0 0 6px}
 .fb{min-width:44px;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}
 .req{color:var(--mut);font-weight:400;margin-left:3px;opacity:.75}
-.powered{position:absolute;top:10px;right:14px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11px;line-height:1.25;font-weight:600;color:#ffe3e8;opacity:.9;text-decoration:none;text-align:right}
+.powered{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;align-self:center;font-size:11px;line-height:1.25;font-weight:600;color:#ffe3e8;opacity:.9;text-decoration:none;text-align:right}
 .powered img{height:86px;width:auto;display:block}
-.hero{padding-top:122px}
+@media(max-width:700px){.hero>.hw{flex-direction:column;gap:6px}.powered{order:-1;align-self:flex-end;margin:-20px -2px 0 0}.powered img{height:70px}}
 .powered:hover{opacity:1;text-decoration:underline}
