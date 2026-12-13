@@ -64,6 +64,16 @@ export const GIFT_GROUPS = [
     ]
   },
   {
+    title: "Wear",
+    note: "Ask your match's parent for the size, or check the size guide on each shop's page.",
+    items: [
+      { name: "\"I Ate Santa's Cookies\" bandana", by: "Heads Up For Tails", price: "₹359", url: "https://headsupfortails.com/products/huft-i-ate-santas-cookies-bandana-for-dog-red", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/files/DSC_5424_d4f58893-6c74-493f-b352-11f232acc905.jpg?v=1757402504",
+        why: "A red Christmas bandana with a printed quote and white pom-pom trim. Ties at the neck to fit, in S, M or L. Machine washable. Pair it with treats to fill the budget.", good: ["Dogs", "Christmas special", "Add-on"] },
+      { name: "Red cotton t-shirt with pocket", by: "PoochMate", price: "From ₹248 (sale)", url: "https://www.poochmate.com/products/poochmate-red-t-shirt-with-pocket", img: "https://cdn.shopify.com/s/files/1/2150/0093/products/RedTShirt_dc67f04b-40fe-468c-8ccc-f588d9430fcb.png?v=1642763007",
+        why: "A stretchy 100% cotton tee with a striped pocket and elastic ties at the bottom for a snug fit. Machine washable. Sizes are numbered, so check their size guide.", good: ["Dogs", "Check size", "Add-on"] }
+    ]
+  },
+  {
     title: "Walks & travel",
     items: [
       { name: "Portable water bottle (285 ml)", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6", img: "img/kinkhap-bottle.webp",

@@ -43,7 +43,7 @@
 </div><a class="powered" href="https://www.instagram.com/thebarkingspoon/" target="_blank" rel="noopener"><span>powered by @thebarkingspoon</span><img src="logo.png?v=gifts1" alt="The Barking Spoon"></a></div></header>
 <main id="m"></main>
 <script type="module">
-import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts14";
+import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts15";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const m = document.getElementById("m");
 const back = new URLSearchParams(location.search).get("from");
@@ -70,7 +70,7 @@ for (const g of GIFT_GROUPS) {
       c.append(cb); a.append(c);
     }
     const tg = el("div", "tags");
-    (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size|contains|check price/i.test(x) ? "warn" : null, x)));
+    (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size|contains|check price|check size/i.test(x) ? "warn" : null, x)));
     a.append(tg, el("span", "go", it.cta || "Shop →"));
     grid.append(a);
   }
