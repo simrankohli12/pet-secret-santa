@@ -15,11 +15,11 @@ export const GIFT_GROUPS = [
     note: "Freshly cooked food. Check your match's allergies first.",
     items: [
       { name: "Homemade Chicken Steak", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-steak.webp",
-        why: "High-quality protein from simple, whole ingredients. Baked, not fried.", good: ["Dogs", "Contains chicken"] },
+        why: "High-quality protein from simple, whole ingredients. Baked, not fried.", good: ["Dogs & cats", "Contains chicken"] },
       { name: "Chicken Salami", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-salami.webp",
-        why: "A protein-rich, flavourful meal, infused with herbs and bell peppers.", good: ["Dogs", "Contains chicken"] },
+        why: "A protein-rich, flavourful meal, infused with herbs and bell peppers.", good: ["Dogs & cats", "Contains chicken"] },
       { name: "Classic Chicken Bone", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-bone.webp",
-        why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs", "Contains chicken"] }
+        why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs & cats", "Contains chicken"] }
     ]
   },
   {
@@ -27,13 +27,13 @@ export const GIFT_GROUPS = [
     note: "Packaged treats that keep well. Check the protein against allergies.",
     items: [
       { name: "Duck Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/duck-minis", img: "https://canineindia.in/cdn/shop/files/A4D1B6BC-C43B-42EE-8F02-4C1F53BF3F84.jpg?v=1792137292&width=600",
-        why: "Bite-sized duck treats. Duck is a good change for dogs who are bored of chicken.", good: ["Dogs", "Contains duck", "Within budget"] },
+        why: "Bite-sized duck treats. Duck is a good change for dogs who are bored of chicken.", good: ["Dogs & cats", "Contains duck", "Within budget"] },
       { name: "Chicken Minis", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹169", url: "https://canineindia.in/products/chicken-minis", img: "https://canineindia.in/cdn/shop/files/96ED575D-60BB-4DBE-961A-C444AA7BE5C6.jpg?v=1783504293&width=600",
-        why: "Bite-sized chicken treats, handy for training and rewards. Mix two or three flavours to fill the budget.", good: ["Dogs", "Contains chicken", "Mix flavours"] },
+        why: "Bite-sized chicken treats, handy for training and rewards. Mix two or three flavours to fill the budget.", good: ["Dogs & cats", "Contains chicken", "Mix flavours"] },
       { name: "Pork Liver (special)", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹799", url: "https://canineindia.in/products/pork-liver", img: "https://canineindia.in/cdn/shop/files/A2C4DA7A-8004-4549-983B-C45C2B2EEC32.jpg?v=1764246120&width=600",
-        why: "A special pork liver treat. A rich, high-value reward that fills most of the budget on its own.", good: ["Dogs", "Contains pork", "Within budget"] },
+        why: "A special pork liver treat. A rich, high-value reward that fills most of the budget on its own.", good: ["Dogs & cats", "Contains pork", "Within budget"] },
       { name: "Ocean Mix – Small Fish Variety", by: "Canine India", info: "Free shipping across India above ₹2,000", price: "From ₹89", url: "https://canineindia.in/products/ocean-mix-small-fish-variety", img: "https://canineindia.in/cdn/shop/files/58627FE0-6049-4CEF-A471-A3A9F722C925.jpg?v=1756985423&width=600",
-        why: "A mix of small fish. A low-cost add-on, and a chicken-free option.", good: ["Dogs", "Contains fish", "Chicken-free", "Add-on"] },
+        why: "A mix of small fish. A low-cost add-on, and a chicken-free option.", good: ["Dogs & cats", "Contains fish", "Chicken-free", "Add-on"] },
       { name: "Air-dried Chicken & Strawberry Jerky (50 g)", by: "Benny's Bowl on Amazon", price: "₹249 (3 for ₹699 on their site)", url: "https://www.amazon.in/dp/B0D97ZTKX3", img: "https://cdn.shopify.com/s/files/1/0625/4483/8826/files/ProductImage1_1.png?v=1720719403",
         why: "Air-dried chicken jerky with strawberries. Chicken gives lean protein, and the strawberries add antioxidants. A small, sweet-ish add-on treat.", good: ["Dogs", "Contains chicken", "Add-on"] },
       { name: "Sara's Dehydrated Chicken Jerky (70 g)", by: "Heads Up For Tails", price: "₹332 · ₹643 for 2", url: "https://headsupfortails.com/products/saras-doggie-treats-chicken-jerky-70-g", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/files/DSC_3323.jpg?v=1784541106",
@@ -65,6 +65,27 @@ export const GIFT_GROUPS = [
         why: "A small festive squeaky toy. Add treats or a second toy to reach the budget.", good: ["Dogs", "Squeak lovers", "Add-on"] },
       { name: "Flavoured yak chews", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "₹299 S · ₹599 M · ₹849 L", url: "https://fortheloveofdog.co.in/products/yak-chews", img: "https://cdn.shopify.com/s/files/1/0687/7744/3573/files/1_31e4b428-ba95-463d-8a43-de73d1e6814f.png?v=1731852624",
         why: "Long-lasting chews in blueberry, strawberry or mango (mango in medium only). Go a size up for strong chewers.", good: ["Dogs", "Strong chewers", "Pick by size"] }
+    ]
+  },
+  {
+    title: "Cat toys",
+    note: "Catnip toys from Supertails. Great as an add-on or bundled together.",
+    items: [
+      { name: "Rattle Mouse chew toy", by: "Barkbutler x Fofos · Supertails", price: "₹122", url: "https://supertails.com/products/barkbutler-x-fofos-rattle-mouse-chew-toy-for-cats", img: "https://cdn.shopify.com/s/files/1/0565/8021/0861/files/Frame10919.png?v=1696427533",
+        why: "A soft mouse with a bell, catnip inside and a shiny tail. For kittens over 6 months and grown cats.", good: ["Cats", "Catnip", "Add-on"] },
+      { name: "Cig catnip toy", by: "Skatrs · Supertails", price: "₹149", url: "https://supertails.com/products/skatrs-cig-catnip-toy-for-cats", img: "https://cdn.shopify.com/s/files/1/0565/8021/0861/files/pet-image-gen-1775662528775-2.png?v=1775725435",
+        why: "A cheeky plush 'cigarette' filled with catnip, made for batting, kicking and pouncing.", good: ["Cats", "Catnip", "Add-on"] },
+      { name: "Umbrella catnip toy", by: "Skatrs · Supertails", price: "₹149", url: "https://supertails.com/products/skatrs-umbrella-toy-for-cats-and-kittens", img: "https://cdn.shopify.com/s/files/1/0565/8021/0861/files/pet-image-edit-1786098219042.png?v=1786097814",
+        why: "A soft, light catnip toy for pouncing and batting. Suits kittens through to senior cats.", good: ["Cats", "Kittens too", "Add-on"] }
+    ]
+  },
+  {
+    title: "Cat beds & scratchers",
+    items: [
+      { name: "UTSÅDD cat house", by: "IKEA", price: "₹999", url: "https://www.ikea.com/in/en/p/utsadd-cat-house-grey-felt-30572106/", img: "https://www.ikea.com/in/en/images/products/utsadd-cat-house-grey-felt__1227184_pe915570_s5.jpg?f=u",
+        why: "A small grey felt tent (36 × 40 × 43 cm) for napping and hiding, on a solid acacia frame. A cushion is sold separately.", good: ["Cats", "Within budget"] },
+      { name: "The Purrr Bar scratcher", by: "Skatrs · Supertails", price: "₹1,299 (sale)", url: "https://supertails.com/products/skatrs-the-purrr-bar-scratcher-for-cats", img: "https://cdn.shopify.com/s/files/1/0565/8021/0861/files/WhatsAppImage2026-09-18at11.25.01AM.jpg?v=1789711015",
+        why: "A sturdy scratcher with a textured surface (36 × 22 × 51 cm). Saves the sofa!", good: ["Cats", "Above budget"] }
     ]
   },
   {
