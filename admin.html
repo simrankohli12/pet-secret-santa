@@ -74,7 +74,7 @@
 <h2>Draw</h2>
 <p class="mut">Each household buys one gift per pet it owns. Nobody gets their own pets. Drawing also closes signups.</p>
 <p class="mut" id="lt" hidden></p>
-<div class="bar"><button class="btn" id="late" hidden>Add late joiners</button><button class="btn" id="dr">Draw the matches</button></div>
+<div class="bar"><button class="btn" id="late" hidden>Add late joiners</button><button class="btn" id="dr">Draw the matches</button><button class="link" id="clr" hidden>Clear draw</button></div>
 <p class="err" id="de"></p>
 </section>
 <section id="res" hidden>
@@ -268,6 +268,16 @@ async function saveAssign(assign, { fresh = false, changed = [] } = {}) {
   await batch.commit();
 }
 
+$("clr").onclick = e => confirmTap(e.target, "Tap again to delete all matches and links", async () => {
+  try {
+    const batch = writeBatch(db);
+    (draw?.results || []).forEach(x => batch.delete(doc(db, "reveals", x.token)));
+    batch.delete(doc(db, "events", cur, "meta", "draw"));
+    batch.update(doc(db, "events", cur), { open: true });
+    await batch.commit();
+  } catch (er) { fail(er); }
+});
+
 async function doDraw() {
   const b = $("dr"); $("de").textContent = "";
   const H = entries.map(e => ({ ...e, pets: e.pets || [] }));
@@ -296,6 +306,7 @@ async function doLate() {
 
 function renderDraw() {
   $("res").hidden = !draw;
+  $("clr").hidden = !draw;
   const late = lateJoiners(), gone = removedAfterDraw();
   $("dr").textContent = draw ? "Reshuffle everyone" : "Draw the matches";
   $("dr").className = draw ? "btn ghost" : "btn";
