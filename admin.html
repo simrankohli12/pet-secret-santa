@@ -86,8 +86,10 @@
 <section class="card">
 <h2>Master list</h2>
 <p class="mut">Only you can see this.</p>
-<div class="scroll"><table><thead><tr><th>Buyer</th><th>Buys for</th><th>Pet's parent</th></tr></thead><tbody id="ml"></tbody></table></div>
-<div class="bar"><button class="btn ghost" id="cpm">Copy master list</button></div>
+<p class="mut" style="margin:0 0 8px">To change a match, tick any two rows and tap <b>Swap</b>. The two buyers trade pets; nobody else changes.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Buyer</th><th>Buys for</th><th>Pet's parent</th></tr></thead><tbody id="ml"></tbody></table></div>
+<div class="bar"><button class="btn" id="swp" disabled>Swap the 2 ticked</button><button class="btn ghost" id="cpm">Copy master list</button></div>
+<p class="err" id="swe"></p>
 </section>
 </section>
 </div>
@@ -241,7 +243,7 @@ function lateJoiners() { return draw ? entries.filter(e => !draw.results.some(r 
 function removedAfterDraw() { return draw ? draw.results.filter(r => !entries.some(e => e.id === r.entryId)) : []; }
 
 // Save a full assignment. Keeps each person's link (token) unless fresh = true.
-async function saveAssign(assign, { fresh = false, changed = [] } = {}) {
+async function saveAssign(assign, { fresh = false, changed = [], close = true } = {}) {
   const E = Object.fromEntries(entries.map(e => [e.id, { ...e, pets: e.pets || [] }]));
   const oldTok = Object.fromEntries((draw?.results || []).map(r => [r.entryId, r.token]));
   const batch = writeBatch(db);
@@ -264,7 +266,7 @@ async function saveAssign(assign, { fresh = false, changed = [] } = {}) {
       gives: gives.map(({ pet, type, owner, ownerId, pi }) => ({ pet, type, owner, ownerId, pi })) });
   }
   batch.set(doc(db, "events", cur, "meta", "draw"), { results, at: serverTimestamp() });
-  batch.update(doc(db, "events", cur), { open: false });
+  if (close) batch.update(doc(db, "events", cur), { open: false });
   await batch.commit();
 }
 
@@ -318,23 +320,41 @@ function renderDraw() {
   if (!draw) return;
   $("dt").textContent = draw.at ? "Drawn on " + draw.at.toDate().toLocaleString() : "";
   const out = $("out"); out.replaceChildren();
-  const ml = $("ml"); ml.replaceChildren();
+  const ml = $("ml"); ml.replaceChildren(); let rowI = 0; $("swe").textContent = ""; $("swp").disabled = true;
   for (const x of draw.results) {
     const link = base + "reveal.html?t=" + x.token;
     const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
     const c = el("article", "card mp");
     c.append(el("h3", null, x.name));
-    if (x.status) { const t = el("span", "tag", "New - send link"); t.style.background = "var(--gold)"; t.style.color = "#2a1418"; c.append(t); }
+    if (x.status) { const t = el("span", "tag", x.status === "changed" ? "Match changed - send again" : "New - send link"); t.style.background = "var(--gold)"; t.style.color = "#2a1418"; c.append(t); }
     c.append(el("p", "mut", `Buys for ${x.gives.length} pet${x.gives.length > 1 ? "s" : ""}`));
     const bar = el("div", "bar");
     if (x.phone) { const a = el("a", "btn wa", "Send on WhatsApp"); a.href = "https://api.whatsapp.com/send?phone=" + phoneForWa(x.phone) + "&text=" + encodeURIComponent(msg); a.target = "_blank"; a.rel = "noopener"; bar.append(a); }
     if (x.email) { const a = el("a", "btn ghost", "Send by email"); a.href = `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent("Your " + (ev?.name || "Secret Santa") + " match")}&body=${encodeURIComponent(msg)}`; bar.append(a); }
     const cb = el("button", "btn ghost", "Copy link"); cb.onclick = () => copy(cb, link); bar.append(cb);
     c.append(bar); out.append(c);
-    for (const g of x.gives) { const tr = el("tr"); tr.append(el("td", null, x.name), el("td", null, `${g.pet} (${g.type})`), el("td", null, g.owner)); ml.append(tr); }
+    for (const g of x.gives) { const tr = el("tr"); const cb = el("input"); cb.type = "checkbox"; cb.className = "sw"; cb.dataset.i = rowI++; cb.style.cssText = "width:22px;height:22px;min-height:0"; cb.setAttribute("aria-label", `Select ${x.name} buying for ${g.pet}`); const td0 = el("td"); td0.append(cb); tr.append(td0, el("td", null, x.name), el("td", null, `${g.pet} (${g.type})`), el("td", null, g.owner)); ml.append(tr); }
   }
 }
-$("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => [...r.cells].map(c => c.textContent).join(" → ")).join("\n"));
+
+$("ml").addEventListener("change", () => {
+  const on = [...$("ml").querySelectorAll(".sw:checked")];
+  $("swp").disabled = on.length !== 2; $("swe").textContent = on.length > 2 ? "Tick only 2 rows." : "";
+});
+$("swp").onclick = async () => {
+  const [i, j] = [...$("ml").querySelectorAll(".sw:checked")].map(c => +c.dataset.i);
+  const A = currentAssign(); const a = A[i], b = A[j];
+  if (!a || !b) return;
+  if (a.giver === b.giver) { $("swe").textContent = "Both rows are the same buyer, so swapping changes nothing. Pick two different buyers."; return; }
+  if (a.giver === b.owner || b.giver === a.owner) { $("swe").textContent = "That swap would make someone buy for their own pet. Pick a different pair."; return; }
+  const k = (x, y) => x.giver === y.giver && x.owner === y.owner && x.pi === y.pi;
+  const out = A.map(x => k(x, a) ? { giver: a.giver, owner: b.owner, pi: b.pi } : k(x, b) ? { giver: b.giver, owner: a.owner, pi: a.pi } : x);
+  const btn = $("swp"); btn.disabled = true; btn.textContent = "Swapping…";
+  try { await saveAssign(out, { changed: [a.giver, b.giver], close: false }); }
+  catch (e) { console.error(e); $("swe").textContent = "Couldn't save: " + (e.code || e.message); }
+  finally { btn.textContent = "Swap the 2 ticked"; }
+};
+$("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => [...r.cells].slice(1).map(c => c.textContent).join(" → ")).join("\n"));
 </script>
 </body>
 </html>
