@@ -5,7 +5,7 @@ service cloud.firestore {
     // CHANGE THIS to the same email as ADMIN_EMAIL in config.js
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == "you@gmail.com"
+        && request.auth.token.email == "simrankohli0812@gmail.com"
         && request.auth.token.email_verified == true;
     }
 

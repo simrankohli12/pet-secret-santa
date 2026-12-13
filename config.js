@@ -13,4 +13,4 @@ export const firebaseConfig = {
 };
 
 // 2. The Google account that organizes events. Put the same email in firestore.rules.
-export const ADMIN_EMAIL = "you@gmail.com";
+export const ADMIN_EMAIL = "simrankohli0812@gmail.com";
