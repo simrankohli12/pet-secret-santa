@@ -18,8 +18,6 @@ export const GIFT_GROUPS = [
         why: "High-quality protein from simple, whole ingredients. Baked, not fried.", good: ["Dogs", "Contains chicken"] },
       { name: "Chicken Salami", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-salami.webp",
         why: "A protein-rich, flavourful meal, infused with herbs and bell peppers.", good: ["Dogs", "Contains chicken"] },
-      { name: "Chicken Rice Wraps", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-wraps.webp",
-        why: "Chicken rice wraps served with veggies and a single mulberry.", good: ["Dogs", "Contains chicken"] },
       { name: "Classic Chicken Bone", by: "The Barking Spoon", info: "Lodha NCP based", price: "DM for prices", cta: "Order on Instagram →", url: "https://www.instagram.com/thebarkingspoon/", img: "img/tbs-bone.webp",
         why: "A hearty chicken bowl, topped with chicken feet.", good: ["Dogs", "Contains chicken"] }
     ]
@@ -63,6 +61,13 @@ export const GIFT_GROUPS = [
         why: "A small festive squeaky toy. Add treats or a second toy to reach the budget.", good: ["Dogs", "Squeak lovers", "Add-on"] },
       { name: "Flavoured yak chews", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "₹299 S · ₹599 M · ₹849 L", url: "https://fortheloveofdog.co.in/products/yak-chews", img: "https://cdn.shopify.com/s/files/1/0687/7744/3573/files/1_31e4b428-ba95-463d-8a43-de73d1e6814f.png?v=1731852624",
         why: "Long-lasting chews in blueberry, strawberry or mango (mango in medium only). Go a size up for strong chewers.", good: ["Dogs", "Strong chewers", "Pick by size"] }
+    ]
+  },
+  {
+    title: "Walks & travel",
+    items: [
+      { name: "Portable water bottle with strap", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6",
+        why: "A lightweight, leak-proof water bottle and bowl in one, with a strap for carrying on walks.", good: ["Small dogs", "Walks", "Check price on Amazon"] }
     ]
   },
   {
