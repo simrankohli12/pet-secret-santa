@@ -51,7 +51,9 @@ export const GIFT_GROUPS = [
       { name: "Snuffle Pupcakes", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "From ₹479", url: "https://fortheloveofdog.co.in/products/snuffle-pupcakes", img: "https://fortheloveofdog.co.in/cdn/shop/files/Cupcake-Snuffles-1-500x500.png?v=1712427328&width=600",
         why: "Small snuffle toy at a lower price. Pair it with treats to fill the budget.", good: ["Dogs", "Small dogs", "Pairs well with treats"] },
       { name: "Sniffer Mat", by: "For The Love Of Dog", info: "Mumbai-based · delivers in 2 days", code: "OFF10", codeNote: "10% off", price: "₹1,499", url: "https://fortheloveofdog.co.in/products/sniffer-mats", img: "https://fortheloveofdog.co.in/cdn/shop/files/Sniffer-Mat-1-600x600.png?v=1711994161&width=600",
-        why: "A full snuffle mat for scattering kibble or treats. A bigger, go-overboard gift.", good: ["Dogs", "Fast eaters", "Above budget"] }
+        why: "A full snuffle mat for scattering kibble or treats. A bigger, go-overboard gift.", good: ["Dogs", "Fast eaters", "Above budget"] },
+      { name: "The Sniffari Lunch Box", by: "Two and a Half Tails", price: "₹1,299", url: "https://www.twoandahalftails.com/products/the-sniffari-lunch-box?variant=58671722070341", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/Using_the_attached_reference_p_Nano_Banana_2_98182.webp?v=1787859317",
+        why: "A fabric lunch box with six hidden compartments to fill with treats or kibble, so they sniff out each one. Great for gulpers and dogs left home alone. Not a chew toy, so supervise at first.", good: ["Dogs", "Sniffers", "Above budget"] }
     ]
   },
   {
@@ -106,7 +108,9 @@ export const GIFT_GROUPS = [
       { name: "Portable water bottle (285 ml)", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6", img: "img/kinkhap-bottle.webp",
         why: "A light, leak-proof 285 ml water dispenser with a silicone sleeve and carry strap. Made for walks, hikes and travel. Comes in pink or blue.", good: ["Small dogs", "Walks", "Check price on Amazon"] },
       { name: "Hydrate stainless steel travel bottle (750 ml)", by: "Talking Dog Club", price: "₹1,478", url: "https://www.talkingdogclub.com/products/hydrate-stainless-steel-travel-water-bottle-for-dogs", img: "https://cdn.shopify.com/s/files/1/0577/6356/1634/files/PhotoRoom_20230803_181531.jpg?v=1692722874",
-        why: "A 750 ml rust-resistant steel bottle whose lid flips out into a drinking bowl. Leak-proof, with a loop handle to clip onto a bag.", good: ["Medium & big dogs", "Walks", "Above budget"] }
+        why: "A 750 ml rust-resistant steel bottle whose lid flips out into a drinking bowl. Leak-proof, with a loop handle to clip onto a bag.", good: ["Medium & big dogs", "Walks", "Above budget"] },
+      { name: "Pocket bottle with built-in bowl", by: "Two and a Half Tails", price: "₹999", url: "https://www.twoandahalftails.com/products/pocket-bottle?variant=59843461906757", img: "https://cdn.shopify.com/s/files/1/1076/3655/6101/files/pocket-bottle-1-front.webp?v=1792957785",
+        why: "Press a button to fill the silicone bowl on top. Leftover water drains back in, and the bowl folds and straps shut. Comes apart for cleaning. Blue or grey.", good: ["Dogs", "Walks", "Within budget"] }
     ]
   },
   {
