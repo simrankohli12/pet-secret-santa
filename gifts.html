@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift ideas</title>
+<link rel="stylesheet" href="style.css?v=gifts1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+.grp{margin-bottom:22px}
+.grp h2{font-size:26px;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.gift{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink)}
+.gift:hover{border-color:var(--red)}
+.gift h3{font-size:19px}
+.gift .by{font-size:14px;font-weight:700;color:var(--red)}
+.gift p{margin:0;color:var(--mut);font-size:15px}
+.gift .go{margin-top:auto;padding-top:6px;font-weight:700;color:var(--red);font-size:15px}
+.feat{border:2px solid var(--red);background:light-dark(#fff3f5,#3a1720)}
+.feat .badge{align-self:flex-start;background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hw"><div>
+<h1>Gift ideas</h1>
+<p>Not sure what to get? Here are some picks we love. Always check your match's allergies and dislikes first.</p>
+<div class="chips"><span>₹500–₹1,000 per pet</span></div>
+</div><a class="powered" href="https://www.instagram.com/thebarkingspoon/" target="_blank" rel="noopener"><span>powered by @thebarkingspoon</span><img src="logo.png?v=gifts1" alt="The Barking Spoon"></a></div></header>
+<main id="m"></main>
+<script type="module">
+import { GIFT_GROUPS } from "./gifts.js?v=gifts1";
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const m = document.getElementById("m");
+const back = new URLSearchParams(location.search).get("from");
+if (back && /^[A-Za-z0-9]{10,40}$/.test(back)) { const a = el("a", "link", "← Back to my match"); a.href = "reveal.html?t=" + back; a.style.cssText = "display:inline-block;margin-bottom:14px;text-decoration:none"; m.append(a); }
+for (const g of GIFT_GROUPS) {
+  const s = el("section", "grp");
+  s.append(el("h2", null, g.title));
+  if (g.note) s.append(el("p", "mut", g.note));
+  const grid = el("div", "grid");
+  for (const it of g.items) {
+    const a = el("a", "gift" + (it.featured ? " feat" : "")); a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+    if (it.featured) a.append(el("span", "badge", "Our pick"));
+    a.append(el("h3", null, it.name), el("span", "by", it.by), el("p", null, it.desc), el("span", "go", "Shop →"));
+    grid.append(a);
+  }
+  s.append(grid); m.append(s);
+}
+</script>
+</body>
+</html>

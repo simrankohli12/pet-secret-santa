@@ -58,6 +58,8 @@ else {
         });
         c.append(dl); m.append(c);
       }
+      const gi = el("a", "btn wide", "Need ideas? See gift ideas →"); gi.href = "gifts.html?from=" + t; gi.style.marginTop = "4px";
+      m.append(gi);
     }
   } catch (e) { console.error(e); fail("Couldn't load your match. Check your internet and refresh."); }
 }
