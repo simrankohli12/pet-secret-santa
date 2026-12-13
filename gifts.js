@@ -66,8 +66,8 @@ export const GIFT_GROUPS = [
   {
     title: "Walks & travel",
     items: [
-      { name: "Portable water bottle with strap", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6",
-        why: "A lightweight, leak-proof portable water dispenser with a strap, for keeping them hydrated on walks.", good: ["Small dogs", "Walks", "Check price on Amazon"] },
+      { name: "Portable water bottle (285 ml)", by: "KINKHAP on Amazon", price: "See Amazon", url: "https://www.amazon.in/dp/B0H8SZNQS6", img: "img/kinkhap-bottle.webp",
+        why: "A light, leak-proof 285 ml water dispenser with a silicone sleeve and carry strap. Made for walks, hikes and travel. Comes in pink or blue.", good: ["Small dogs", "Walks", "Check price on Amazon"] },
       { name: "Hydrate stainless steel travel bottle (750 ml)", by: "Talking Dog Club", price: "₹1,478", url: "https://www.talkingdogclub.com/products/hydrate-stainless-steel-travel-water-bottle-for-dogs", img: "https://cdn.shopify.com/s/files/1/0577/6356/1634/files/PhotoRoom_20230803_181531.jpg?v=1692722874",
         why: "A 750 ml rust-resistant steel bottle whose lid flips out into a drinking bowl. Leak-proof, with a loop handle to clip onto a bag.", good: ["Medium & big dogs", "Walks", "Above budget"] }
     ]
