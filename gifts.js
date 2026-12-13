@@ -70,7 +70,9 @@ export const GIFT_GROUPS = [
       { name: "\"I Ate Santa's Cookies\" bandana", by: "Heads Up For Tails", price: "₹359", url: "https://headsupfortails.com/products/huft-i-ate-santas-cookies-bandana-for-dog-red", img: "https://cdn.shopify.com/s/files/1/0086/0795/7054/files/DSC_5424_d4f58893-6c74-493f-b352-11f232acc905.jpg?v=1757402504",
         why: "A red Christmas bandana with a printed quote and white pom-pom trim. Ties at the neck to fit, in S, M or L. Machine washable. Pair it with treats to fill the budget.", good: ["Dogs", "Christmas special", "Add-on"] },
       { name: "Red cotton t-shirt with pocket", by: "PoochMate", price: "From ₹248 (sale)", url: "https://www.poochmate.com/products/poochmate-red-t-shirt-with-pocket", img: "https://cdn.shopify.com/s/files/1/2150/0093/products/RedTShirt_dc67f04b-40fe-468c-8ccc-f588d9430fcb.png?v=1642763007",
-        why: "A stretchy 100% cotton tee with a striped pocket and elastic ties at the bottom for a snug fit. Machine washable. Sizes are numbered, so check their size guide.", good: ["Dogs", "Check size", "Add-on"] }
+        why: "A stretchy 100% cotton tee with a striped pocket and elastic ties at the bottom for a snug fit. Machine washable. Sizes are numbered, so check their size guide.", good: ["Dogs", "Check size", "Add-on"] },
+      { name: "All About Xmas dog shirt", by: "The Pet Closet Co", price: "From ₹1,299 (XXS)", url: "https://www.thepetclosetco.com/products/all-about-xmas-dog-shirt", img: "https://cdn.shopify.com/s/files/1/0650/0781/2770/files/WhatsApp_Image_2026-11-17_at_12.52.58.jpg?v=1794903683",
+        why: "A soft brushed-cotton shirt in red and pink stripes with candy canes, gingerbread, trees and stars, plus a white collar. Opens at the front, so it's easy to put on. Perfect for the exchange-day photos. Limited stock.", good: ["Dogs", "Christmas special", "Above budget", "Check size"] }
     ]
   },
   {
