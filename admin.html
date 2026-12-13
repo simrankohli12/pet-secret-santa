@@ -31,14 +31,14 @@
 <section class="card">
 <h2 id="fh">Create a new Secret Santa</h2>
 <form id="ef" novalidate>
-<label for="en">Event name</label><input id="en" maxlength="80" placeholder="e.g. Secret Paws Santa 2026">
+<label for="en">Event name</label><input id="en" maxlength="120" placeholder="e.g. Secret Paws Santa 2026">
 <div class="row">
-<div><label for="eb">Budget</label><input id="eb" maxlength="80" value="₹500–₹1,000 per pet (feel free to go overboard!)"></div>
-<div><label for="ed">Sign up by <small>(optional)</small></label><input id="ed" maxlength="40" placeholder="e.g. 20 December"></div>
+<div><label for="eb">Budget</label><input id="eb" maxlength="200" value="₹500–₹1,000 per pet (feel free to go overboard!)"></div>
+<div><label for="ed">Sign up by <small>(optional)</small></label><input id="ed" maxlength="100" placeholder="e.g. 20 December"></div>
 </div>
-<label for="ex">Gift exchange date <small>(optional)</small></label><input id="ex" maxlength="40" placeholder="e.g. 25 December">
-<label for="er2">Rules <small>(one per line, shown as badges)</small></label><textarea id="er2" maxlength="400">One gift per pet, compulsory</textarea>
-<label for="eo">Message to participants <small>(optional)</small></label><textarea id="eo" maxlength="1000" placeholder="e.g. Gifts will be exchanged at the park meetup."></textarea>
+<label for="ex">Gift exchange date <small>(optional)</small></label><input id="ex" maxlength="100" placeholder="e.g. 25 December">
+<label for="er2">Rules <small>(one per line)</small></label><textarea id="er2" maxlength="3000" style="min-height:140px">One gift per pet, compulsory</textarea>
+<label for="eo">Message to participants <small>(optional)</small></label><textarea id="eo" maxlength="5000" placeholder="e.g. Gifts will be exchanged at the park meetup."></textarea>
 <div class="bar"><button class="btn" id="es">Create event</button><button type="button" class="btn ghost" id="ec" hidden>Cancel</button></div>
 <p class="err" id="ee"></p>
 </form>
@@ -149,7 +149,7 @@ function fillForm(e) {
 $("ef").onsubmit = async x => {
   x.preventDefault(); $("ee").textContent = "";
   const d = { name: $("en").value.trim(), budget: $("eb").value.trim(), deadline: $("ed").value.trim(), exchange: $("ex").value.trim(),
-    rules: $("er2").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6), note: $("eo").value.trim() };
+    rules: $("er2").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 30), note: $("eo").value.trim() };
   if (!d.name) { $("ee").textContent = "Please give the event a name."; return; }
   try {
     if (editing) { await updateDoc(doc(db, "events", editing), d); const id = editing; editing = null; fillForm(null); location.hash = id; }
