@@ -27,6 +27,11 @@
 .tip{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px}
 .tip b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:17px;margin-bottom:2px}
 .tip span{color:var(--mut);font-size:14px}
+.info{font-size:13px;font-weight:600;color:var(--mut)}
+.code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1.5px dashed var(--red);border-radius:10px;padding:8px 10px;background:light-dark(#fff6f7,#2f141b)}
+.code b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:1px;color:var(--red)}
+.code span{font-size:13px;color:var(--mut)}
+.code button{margin-left:auto;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
 .small{font-size:13px;color:var(--mut);margin-top:20px}
 </style>
 </head>
@@ -38,7 +43,7 @@
 </div><a class="powered" href="https://www.instagram.com/thebarkingspoon/" target="_blank" rel="noopener"><span>powered by @thebarkingspoon</span><img src="logo.png?v=gifts1" alt="The Barking Spoon"></a></div></header>
 <main id="m"></main>
 <script type="module">
-import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts4";
+import { GIFT_GROUPS, HOW_TO_PICK } from "./gifts.js?v=gifts6";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const m = document.getElementById("m");
 const back = new URLSearchParams(location.search).get("from");
@@ -55,7 +60,15 @@ for (const g of GIFT_GROUPS) {
   for (const it of g.items) {
     const a = el("a", "gift"); a.href = it.url; a.target = "_blank"; a.rel = "noopener";
     if (it.img) { const im = el("img", "pic"); im.src = it.img; im.alt = it.name; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); a.append(im); }
-    a.append(el("h3", null, it.name), el("span", "by", it.by), el("span", "price", it.price), el("p", null, it.why));
+    a.append(el("h3", null, it.name), el("span", "by", it.by));
+    if (it.info) a.append(el("span", "info", it.info));
+    a.append(el("span", "price", it.price), el("p", null, it.why));
+    if (it.code) {
+      const c = el("div", "code"); c.append(el("span", null, "Code"), el("b", null, it.code), el("span", null, it.codeNote || ""));
+      const cb = el("button", null, "Copy"); cb.type = "button";
+      cb.onclick = async ev => { ev.preventDefault(); ev.stopPropagation(); try { await navigator.clipboard.writeText(it.code); cb.textContent = "Copied!"; } catch { cb.textContent = it.code; } setTimeout(() => cb.textContent = "Copy", 1800); };
+      c.append(cb); a.append(c);
+    }
     const tg = el("div", "tags");
     (it.good || []).forEach(x => tg.append(el("span", /above budget|check stock|supervise|pick by size/i.test(x) ? "warn" : null, x)));
     a.append(tg, el("span", "go", "Shop →"));
