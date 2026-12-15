@@ -39,3 +39,18 @@ export function phoneForWa(p) {
   return d;
 }
 
+
+// Pickup slots: cfg = { start: "16:00", end: "17:00", mins: 10 }
+// Returns [{ id: "1600", label: "4:00 pm" }, ...]. A slot must end by the end time.
+export function makeSlots(cfg) {
+  const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
+  const a = toMin(cfg?.start), b = toMin(cfg?.end), step = Math.round(+cfg?.mins || 0);
+  if (!(a >= 0) || !(b > a) || !(step >= 5) || (b - a) / step > 200) return [];
+  const out = [];
+  for (let t = a; t + step <= b; t += step) {
+    const h = Math.floor(t / 60), m = t % 60;
+    out.push({ id: String(h).padStart(2, "0") + String(m).padStart(2, "0"),
+      label: `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}` });
+  }
+  return out;
+}

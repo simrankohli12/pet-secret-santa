@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Organizer dashboard</title>
-<link rel="stylesheet" href="style.css?v=1797153551">
+<link rel="stylesheet" href="style.css?v=1797323741">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -92,12 +92,31 @@
 <p class="err" id="swe"></p>
 </section>
 </section>
+<section class="card" id="slotsec">
+<h2>Pickup slots</h2>
+<p class="mut">Parents book a slot from their match link to collect gifts and take photos at the tree. One slot per pet parent, however many pets they have.</p>
+<div class="row">
+<div><label for="sd">Day</label><input id="sd" maxlength="60" placeholder="e.g. Sunday, 20 Dec"></div>
+<div><label for="sm">Minutes per slot</label><input id="sm" type="number" min="5" max="60" step="5" value="10"></div>
+</div>
+<div class="row">
+<div><label for="ss">From</label><input id="ss" type="time" value="16:00"></div>
+<div><label for="se">To</label><input id="se" type="time" value="17:00"></div>
+</div>
+<label for="sp">Where <small>(optional)</small></label><input id="sp" maxlength="120" placeholder="e.g. Christmas tree, Enchante lobby">
+<p class="mut" id="sprev" style="font-size:14px"></p>
+<div class="bar"><button class="btn" id="ssv">Save slots</button><button class="btn ghost" id="sop" hidden>Open booking</button></div>
+<p class="mut" id="sst"></p>
+<p class="err" id="sse"></p>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Booked by</th><th></th></tr></thead><tbody id="sl"></tbody></table></div>
+<div class="bar"><button class="btn ghost" id="cps" hidden>Copy schedule</button></div>
+</section>
 </div>
 </main>
 
 <script type="module">
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
-import { drawMatches, makeToken, phoneForWa } from "./logic.js";
+import { drawMatches, makeToken, phoneForWa, makeSlots } from "./logic.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, query, orderBy, deleteDoc, setDoc, updateDoc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -172,7 +191,7 @@ $("ec").onclick = () => { const id = editing; editing = null; fillForm(null); lo
 /* ---------- One event ---------- */
 function closeEvent() { evUnsubs.forEach(f => f()); evUnsubs = []; cur = null; }
 function openEvent(id) {
-  if (cur === id) return; closeEvent(); cur = id; ev = null; entries = []; draw = null;
+  if (cur === id) return; closeEvent(); cur = id; ev = null; entries = []; draw = null; slotFormFilled = false;
   $("home").hidden = true; $("ev").hidden = false; scrollTo(0, 0);
   const join = base + "?e=" + id;
   $("jl").textContent = join; $("jop").href = join;
@@ -181,10 +200,14 @@ function openEvent(id) {
     ev = { id, ...s.data() }; $("ht").textContent = ev.name;
     $("jwa").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(`🐾 Join our ${ev.name}! Sign up your pets here:\n${join}`);
     $("tog").textContent = ev.open === false ? "Reopen signups" : "Close signups";
+    if (!slotFormFilled) fillSlotForm(); renderSlots();
     $("st").textContent = ev.open === false ? "Signups are closed." : "Signups are open.";
   }, fail));
   evUnsubs.push(onSnapshot(query(collection(db, "events", id, "entries"), orderBy("createdAt")), s => { entries = s.docs.map(d => ({ id: d.id, ...d.data() })); renderEntries(); renderDraw(); }, fail));
-  evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "draw"), s => { draw = s.exists() ? s.data() : null; renderDraw(); }, fail));
+  evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "draw"), s => { draw = s.exists() ? s.data() : null; renderDraw(); renderSlots(); }, fail));
+  slotsTaken = new Set(); bookings = []; tagged = false;
+  evUnsubs.push(onSnapshot(collection(db, "events", id, "slots"), s => { slotsTaken = new Set(s.docs.map(d => d.id)); renderSlots(); }, fail));
+  evUnsubs.push(onSnapshot(collection(db, "events", id, "bookings"), s => { bookings = s.docs.map(d => ({ tok: d.id, ...d.data() })); renderSlots(); }, fail));
 }
 $("bk").onclick = () => location.hash = "";
 $("jcp").onclick = e => copy(e.target, $("jl").textContent);
@@ -258,7 +281,7 @@ async function saveAssign(assign, { fresh = false, changed = [], close = true } 
     const touched = isNew || changed.includes(id);
     const gives = mine.map(x => { const o = E[x.owner], p = o.pets[x.pi]; return { pet: p.name, type: p.type, owner: o.name, ownerId: x.owner, pi: x.pi, p, o }; });
     if (touched) batch.set(doc(db, "reveals", token), {
-      ev: ev.name, budget: ev.budget || "", exchange: ev.exchange || "", g: h.name,
+      eid: cur, ev: ev.name, budget: ev.budget || "", exchange: ev.exchange || "", g: h.name,
       p: gives.map(({ p, o }) => ({ n: p.name, t: p.type, s: p.size, b: p.breed || "", a: p.age || "", al: p.allergy || "", l: p.loves || "", v: p.avoid || "", w: p.wish || "", o: o.name, ad: o.addr || "" }))
     });
     results.push({ entryId: id, name: h.name, phone: h.phone || "", email: h.email || "", token,
@@ -353,6 +376,62 @@ $("swp").onclick = async () => {
   try { await saveAssign(out, { changed: [a.giver, b.giver], close: false }); }
   catch (e) { console.error(e); $("swe").textContent = "Couldn't save: " + (e.code || e.message); }
   finally { btn.textContent = "Swap the 2 ticked"; }
+};
+
+/* ---------- Pickup slots ---------- */
+let slotsTaken = new Set(), bookings = [], slotFormFilled = false, tagged = false;
+const slotCfg = () => ({ day: $("sd").value.trim(), start: $("ss").value, end: $("se").value, mins: +$("sm").value, place: $("sp").value.trim() });
+function fillSlotForm() {
+  if (!ev) return; slotFormFilled = true;
+  const c = ev.slots || {};
+  $("sd").value = c.day ?? (ev.exchange || ""); $("ss").value = c.start || "16:00"; $("se").value = c.end || "17:00";
+  $("sm").value = c.mins || 10; $("sp").value = c.place || ""; previewSlots();
+}
+function previewSlots() {
+  const n = makeSlots(slotCfg()).length;
+  $("sprev").textContent = n ? `That makes ${n} slots of ${$("sm").value} minutes.` : "Check the times: 'To' must be after 'From', and slots at least 5 minutes.";
+}
+["sd", "ss", "se", "sm", "sp"].forEach(id => $(id).addEventListener("input", previewSlots));
+$("ssv").onclick = async () => {
+  $("sse").textContent = ""; const c = slotCfg(); const list = makeSlots(c);
+  if (!list.length) { $("sse").textContent = "Please fix the times first."; return; }
+  const lost = [...slotsTaken].filter(id => !list.some(x => x.id === id));
+  if (lost.length) { $("sse").textContent = "Some booked slots aren't in the new times. Release those bookings first, or keep the times that include them."; return; }
+  try { await updateDoc(doc(db, "events", cur), { slots: { ...c, open: ev.slots?.open ?? true } }); $("sst").textContent = "Saved."; }
+  catch (e) { fail(e); }
+};
+$("sop").onclick = () => updateDoc(doc(db, "events", cur), { "slots.open": !(ev.slots?.open) }).catch(fail);
+function renderSlots() {
+  if (!ev) return;
+  const c = ev.slots; const list = c ? makeSlots(c) : [];
+  $("sop").hidden = !c; $("cps").hidden = !list.length;
+  if (c) { $("sop").textContent = c.open ? "Close booking" : "Open booking";
+    $("sst").textContent = (c.open ? "Booking is open. " : "Booking is closed. ") + `${slotsTaken.size} of ${list.length} slots booked.`; }
+  else $("sst").textContent = "Set the times and tap Save slots. Parents see the booking on their match page.";
+  const byTok = Object.fromEntries(bookings.map(b => [b.slot, b]));
+  const tb = $("sl"); tb.replaceChildren();
+  for (const x of list) {
+    const b = byTok[x.id], tr = el("tr");
+    tr.append(el("td", null, x.label), el("td", null, b ? b.name : slotsTaken.has(x.id) ? "(held)" : "Free"));
+    const td = el("td");
+    if (b || slotsTaken.has(x.id)) {
+      const r = el("button", "link", "Release");
+      r.onclick = () => confirmTap(r, "Tap again to free this slot", async () => {
+        try { const bt = writeBatch(db); bt.delete(doc(db, "events", cur, "slots", x.id)); if (b) bt.delete(doc(db, "events", cur, "bookings", b.tok)); await bt.commit(); } catch (e) { fail(e); }
+      });
+      td.append(r);
+    }
+    tr.append(td); tb.append(tr);
+  }
+  // Older reveal links don't know their event yet: tag them once so they can show booking.
+  if (c && draw && !tagged) { tagged = true;
+    const bt = writeBatch(db); draw.results.forEach(r => bt.set(doc(db, "reveals", r.token), { eid: cur }, { merge: true }));
+    bt.commit().catch(e => { tagged = false; console.error(e); }); }
+}
+$("cps").onclick = e => {
+  const c = ev.slots, byTok = Object.fromEntries(bookings.map(b => [b.slot, b]));
+  const lines = makeSlots(c).map(x => `${x.label} – ${byTok[x.id]?.name || "free"}`);
+  copy(e.target, `${ev.name}: pickup slots${c.day ? " on " + c.day : ""}${c.place ? " at " + c.place : ""}\n` + lines.join("\n"));
 };
 $("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => [...r.cells].slice(1).map(c => c.textContent).join(" → ")).join("\n"));
 </script>

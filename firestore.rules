@@ -35,6 +35,31 @@ service cloud.firestore {
       match /meta/{d} {
         allow read, write: if isAdmin();
       }
+
+      // Pickup slots: anyone can see which times are taken (no names here).
+      // A slot can only be claimed once, and only while booking is open.
+      match /slots/{sid} {
+        allow get, list: if true;
+        allow create: if sid.matches('^[0-9]{4}$')
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && get(/databases/$(database)/documents/events/$(eid)).data.slots.open == true;
+        allow update, delete: if isAdmin();
+      }
+
+      // One booking per pet parent: the booking's ID is their secret match link,
+      // so only someone holding that link can book, and only once.
+      match /bookings/{tok} {
+        allow get: if true;
+        allow list, update, delete: if isAdmin();
+        allow create: if exists(/databases/$(database)/documents/reveals/$(tok))
+          && request.resource.data.keys().hasOnly(['slot','name','at'])
+          && request.resource.data.slot is string
+          && !exists(/databases/$(database)/documents/events/$(eid)/slots/$(request.resource.data.slot))
+          && existsAfter(/databases/$(database)/documents/events/$(eid)/slots/$(request.resource.data.slot))
+          && request.resource.data.name == get(/databases/$(database)/documents/reveals/$(tok)).data.g
+          && request.resource.data.at == request.time;
+      }
     }
 
     // A reveal can be opened only with its exact secret link. Reveals can't be listed.

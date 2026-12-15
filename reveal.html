@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Your Secret Santa match</title>
-<link rel="stylesheet" href="style.css?v=1797153551">
+<link rel="stylesheet" href="style.css?v=1797323741">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -18,7 +18,8 @@
 <script type="module">
 import { firebaseConfig } from "./config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { makeSlots } from "./logic.js";
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -60,8 +61,51 @@ else {
       }
       const gi = el("a", "btn wide", "Need ideas? See gift ideas →"); gi.href = "gifts.html?from=" + t; gi.style.marginTop = "4px";
       m.append(gi);
+      if (d.eid) bookingCard(d);
     }
   } catch (e) { console.error(e); fail("Couldn't load your match. Check your internet and refresh."); }
+}
+
+async function bookingCard(d) {
+  let evd; try { const es = await getDoc(doc(db, "events", d.eid)); evd = es.exists() ? es.data() : null; } catch { return; }
+  const c = evd?.slots; if (!c) return;
+  const list = makeSlots(c); if (!list.length) return;
+  const card = el("section", "card book"); card.style.marginTop = "16px";
+  card.append(el("h2", null, "Book your pickup slot"));
+  card.append(el("p", "mut", `Pick a ${c.mins}-minute slot to collect your gift and take photos at the tree. One slot per pet parent, so book once for all your pets.`));
+  if (c.day || c.place) { const w = el("p", null, [c.day, c.place].filter(Boolean).join(" · ")); w.style.cssText = "margin:0;font-weight:700"; card.append(w); }
+  const status = el("p", "bk-st"), grid = el("div", "slots"), err = el("p", "err");
+  card.append(status, grid, err); $("m").append(card);
+  let mine = null, taken = new Set(), busy = false;
+  try { const b = await getDoc(doc(db, "events", d.eid, "bookings", t)); if (b.exists()) mine = b.data().slot; } catch {}
+  const draw = () => {
+    grid.replaceChildren();
+    const mineL = list.find(x => x.id === mine)?.label;
+    status.textContent = mine ? `You're booked for ${mineL || "your slot"}. See you there! To change it, message the organiser.` : (c.open ? "Tap a free time:" : "Booking is closed right now.");
+    status.style.fontWeight = mine ? "700" : "400";
+    for (const x of list) {
+      const b = el("button", "slot", x.label); b.type = "button";
+      const isMine = x.id === mine, isTaken = taken.has(x.id) && !isMine;
+      if (isMine) { b.classList.add("mine"); b.textContent = x.label + " ✓"; }
+      b.disabled = !!mine || isTaken || !c.open;
+      if (isTaken) b.title = "Taken";
+      b.onclick = async () => {
+        if (busy) return;
+        if (!b.dataset.sure) { grid.querySelectorAll(".slot").forEach(o => { delete o.dataset.sure; o.textContent = o.textContent.replace(/^Confirm |\?$/g, ""); }); b.dataset.sure = 1; b.textContent = "Confirm " + x.label + "?"; return; }
+        busy = true; err.textContent = ""; b.textContent = "Booking…";
+        try {
+          const bt = writeBatch(db);
+          bt.set(doc(db, "events", d.eid, "slots", x.id), { at: serverTimestamp() });
+          bt.set(doc(db, "events", d.eid, "bookings", t), { slot: x.id, name: d.g, at: serverTimestamp() });
+          await bt.commit(); mine = x.id;
+        } catch (e) { console.error(e); err.textContent = "Sorry, that slot was just taken (or booking has closed). Please pick another."; }
+        busy = false; draw();
+      };
+      grid.append(b);
+    }
+  };
+  draw();
+  onSnapshot(collection(db, "events", d.eid, "slots"), s => { taken = new Set(s.docs.map(x => x.id)); if (!busy) draw(); }, () => {});
 }
 </script>
 </body>
