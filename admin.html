@@ -86,8 +86,10 @@
 <section class="card">
 <h2>Master list</h2>
 <p class="mut">Only you can see this.</p>
+<p id="trk" style="font-weight:700;margin:0 0 6px"></p>
+<p class="mut" style="margin:0 0 8px">Tick <b>Gift in</b> when a gift arrives, and <b>Picked up</b> when the pet parent collects it. Saved automatically.</p>
 <p class="mut" style="margin:0 0 8px">To change a match, tick any two rows and tap <b>Swap</b>. The two buyers trade pets; nobody else changes.</p>
-<div class="scroll"><table><thead><tr><th></th><th>Buyer</th><th>Buys for</th><th>Pet's parent</th></tr></thead><tbody id="ml"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th></th><th>Buyer</th><th>Buys for</th><th>Pet's parent</th><th>Gift in</th><th>Picked up</th></tr></thead><tbody id="ml"></tbody></table></div>
 <div class="bar"><button class="btn" id="swp" disabled>Swap the 2 ticked</button><button class="btn ghost" id="cpm">Copy master list</button></div>
 <p class="err" id="swe"></p>
 </section>
@@ -205,6 +207,8 @@ function openEvent(id) {
   }, fail));
   evUnsubs.push(onSnapshot(query(collection(db, "events", id, "entries"), orderBy("createdAt")), s => { entries = s.docs.map(d => ({ id: d.id, ...d.data() })); renderEntries(); renderDraw(); }, fail));
   evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "draw"), s => { draw = s.exists() ? s.data() : null; renderDraw(); renderSlots(); }, fail));
+  track = {};
+  evUnsubs.push(onSnapshot(doc(db, "events", id, "meta", "track"), s => { track = s.exists() ? s.data() : {}; paintTrack(); }, fail));
   slotsTaken = new Set(); bookings = []; tagged = false;
   evUnsubs.push(onSnapshot(collection(db, "events", id, "slots"), s => { slotsTaken = new Set(s.docs.map(d => d.id)); renderSlots(); }, fail));
   evUnsubs.push(onSnapshot(collection(db, "events", id, "bookings"), s => { bookings = s.docs.map(d => ({ tok: d.id, ...d.data() })); renderSlots(); }, fail));
@@ -343,7 +347,7 @@ function renderDraw() {
   if (!draw) return;
   $("dt").textContent = draw.at ? "Drawn on " + draw.at.toDate().toLocaleString() : "";
   const out = $("out"); out.replaceChildren();
-  const ml = $("ml"); ml.replaceChildren(); let rowI = 0; $("swe").textContent = ""; $("swp").disabled = true;
+  const ml = $("ml"); ml.replaceChildren(); let rowI = 0; $("swe").textContent = ""; $("swp").disabled = true; setTimeout(paintTrack, 0);
   for (const x of draw.results) {
     const link = base + "reveal.html?t=" + x.token;
     const msg = `Hi ${x.name}! 🎁 Your ${ev?.name || "Secret Santa"} match is ready. Open this link to see who you're buying for (keep it a secret!):\n${link}`;
@@ -356,7 +360,7 @@ function renderDraw() {
     if (x.email) { const a = el("a", "btn ghost", "Send by email"); a.href = `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent("Your " + (ev?.name || "Secret Santa") + " match")}&body=${encodeURIComponent(msg)}`; bar.append(a); }
     const cb = el("button", "btn ghost", "Copy link"); cb.onclick = () => copy(cb, link); bar.append(cb);
     c.append(bar); out.append(c);
-    for (const g of x.gives) { const tr = el("tr"); const cb = el("input"); cb.type = "checkbox"; cb.className = "sw"; cb.dataset.i = rowI++; cb.style.cssText = "width:22px;height:22px;min-height:0"; cb.setAttribute("aria-label", `Select ${x.name} buying for ${g.pet}`); const td0 = el("td"); td0.append(cb); tr.append(td0, el("td", null, x.name), el("td", null, `${g.pet} (${g.type})`), el("td", null, g.owner)); ml.append(tr); }
+    for (const g of x.gives) { const tr = el("tr"); const cb = el("input"); cb.type = "checkbox"; cb.className = "sw"; cb.dataset.i = rowI++; cb.style.cssText = "width:22px;height:22px;min-height:0"; cb.setAttribute("aria-label", `Select ${x.name} buying for ${g.pet}`); const td0 = el("td"); td0.append(cb); tr.append(td0, el("td", null, x.name), el("td", null, `${g.pet} (${g.type})`), el("td", null, g.owner)); const k = trackKey(x, g); for (const f of ["r", "p"]) { const td = el("td"); const c = el("input"); c.type = "checkbox"; c.className = "tk"; c.dataset.k = k; c.dataset.f = f; c.style.cssText = "width:24px;height:24px;min-height:0;accent-color:var(--green)"; c.setAttribute("aria-label", (f === "r" ? "Gift in: " : "Picked up: ") + `${x.name} for ${g.pet}`); td.append(c); tr.append(td); } ml.append(tr); }
   }
 }
 
@@ -433,7 +437,23 @@ $("cps").onclick = e => {
   const lines = makeSlots(c).map(x => `${x.label} – ${byTok[x.id]?.name || "free"}`);
   copy(e.target, `${ev.name}: pickup slots${c.day ? " on " + c.day : ""}${c.place ? " at " + c.place : ""}\n` + lines.join("\n"));
 };
-$("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => [...r.cells].slice(1).map(c => c.textContent).join(" → ")).join("\n"));
+$("cpm").onclick = e => copy(e.target, [...$("ml").rows].map(r => { const c = [...r.cells]; const b = c.slice(4).map(td => td.querySelector("input")?.checked); return c.slice(1, 4).map(td => td.textContent).join(" → ") + (b[0] ? " · gift in" : " · gift pending") + (b[1] ? " · picked up" : ""); }).join("\n"));
+/* ---------- Gift tracking ---------- */
+let track = {};
+function trackKey(x, g) { return [x.entryId, g.ownerId || g.owner, g.pi ?? g.pet].join("_").replace(/[^A-Za-z0-9_]/g, ""); }
+function paintTrack() {
+  const boxes = [...$("ml").querySelectorAll(".tk")];
+  boxes.forEach(c => { c.checked = !!track[c.dataset.k]?.[c.dataset.f]; c.closest("tr").style.background = track[c.dataset.k]?.p ? "light-dark(#eaf7ef,#16301f)" : track[c.dataset.k]?.r ? "light-dark(#fff8e1,#2e2712)" : ""; });
+  const n = boxes.length / 2, r = boxes.filter(c => c.dataset.f === "r" && c.checked).length, p = boxes.filter(c => c.dataset.f === "p" && c.checked).length;
+  $("trk").textContent = n ? `Gifts in: ${r} of ${n} · Picked up: ${p} of ${n}` : "";
+}
+$("ml").addEventListener("change", async e => {
+  const c = e.target; if (!c.classList.contains("tk")) return;
+  const k = c.dataset.k, f = c.dataset.f, v = c.checked;
+  track[k] = { ...(track[k] || {}), [f]: v }; paintTrack();
+  try { await setDoc(doc(db, "events", cur, "meta", "track"), { [k]: { [f]: v } }, { merge: true }); }
+  catch (er) { c.checked = !v; track[k][f] = !v; paintTrack(); fail(er); }
+});
 </script>
 </body>
 </html>
