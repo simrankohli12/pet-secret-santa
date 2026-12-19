@@ -70,12 +70,12 @@ async function bookingCard(d) {
   let evd; try { const es = await getDoc(doc(db, "events", d.eid)); evd = es.exists() ? es.data() : null; } catch { return; }
   const c = evd?.slots; if (!c) return;
   const list = makeSlots(c); if (!list.length) return;
-  const card = el("section", "card book"); card.style.marginTop = "16px";
+  const card = el("section", "card book"); card.style.cssText = "margin:0 0 22px;border:2px solid var(--red)";
   card.append(el("h2", null, "Book your pickup slot"));
   card.append(el("p", "mut", `Pick a ${c.mins}-minute slot to collect your gift and take photos at the tree. One slot per pet parent, so book once for all your pets.`));
   if (c.day || c.place) { const w = el("p", null, [c.day, c.place].filter(Boolean).join(" · ")); w.style.cssText = "margin:0;font-weight:700"; card.append(w); }
   const status = el("p", "bk-st"), grid = el("div", "slots"), err = el("p", "err");
-  card.append(status, grid, err); $("m").append(card);
+  card.append(status, grid, err); $("m").prepend(card);
   let mine = null, taken = new Set(), busy = false;
   try { const b = await getDoc(doc(db, "events", d.eid, "bookings", t)); if (b.exists()) mine = b.data().slot; } catch {}
   const draw = () => {
