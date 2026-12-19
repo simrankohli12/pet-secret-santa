@@ -71,7 +71,7 @@ async function bookingCard(d) {
   const c = evd?.slots; if (!c) return;
   const list = makeSlots(c); if (!list.length) return;
   const card = el("section", "card book"); card.style.cssText = "margin:0 0 22px;border:2px solid var(--red);overflow:hidden";
-  const ph = el("img"); ph.src = "img/tree.webp"; ph.alt = "A poodle sitting by the Christmas tree and presents in the lobby";
+  const ph = el("img"); ph.src = "img/tree.webp?v=2"; ph.alt = "A poodle sitting by the Christmas tree and presents in the lobby";
   ph.style.cssText = "display:block;width:calc(100% + 36px);margin:-18px -18px 14px;aspect-ratio:900/764;object-fit:cover;border-radius:14px 14px 0 0";
   card.append(ph);
   card.append(el("h2", null, "Book your pickup slot"));
